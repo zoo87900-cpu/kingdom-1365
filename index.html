@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kingdom 1365</title>
+<meta name="claude:search" content="라이즈 오브 킹덤즈 1365 왕국 연맹 운영 대시보드. 멤버 명단과 KvK 증가 KP, 역할 배정, 전쟁 준비, 참전 시간 조사, 깃발조, 공수성, 스웜조, 농장 관리, 오시리스, KvK 기여도 탭이 있는 어두운 남색과 금색의 웹 앱. 연맹원은 프로필을 골라 시간과 기록을 제출하고 관리자가 편집한다.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Cpath d=%22M6 14l7 5 7-11 7 11 7-5-3 15H9z%22 fill=%22%23e6b85c%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-in">
+    <a class="brand" href="#roster" aria-label="Kingdom 1365 홈">
+      <svg class="crest" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 14l7 5 7-11 7 11 7-5-3 15H9z" fill="var(--gold)"/><path d="M9 31h22l-1.5 5h-19z" fill="var(--gold2)"/><circle cx="20" cy="8" r="2.4" fill="var(--gold2)"/></svg>
+      <span>Kingdom <b id="brandK">1365</b></span>
+    </a>
+    <div class="hdr-act">
+      <button class="btn ghost sm" id="copyLink" type="button" hidden>조사 링크 복사</button>
+      <button class="btn line sm" id="adminBtn" type="button">관리자 로그인</button>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="메뉴"></nav>
+</header>
+
+<section class="hero" id="hero">
+  <svg class="hero-art" viewBox="0 0 1200 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101a2e"/><stop offset=".7" stop-color="#1a2338"/><stop offset="1" stop-color="#0b111c"/></linearGradient>
+      <radialGradient id="moonGlow"><stop offset="0" stop-color="#f6e7bf" stop-opacity=".55"/><stop offset="1" stop-color="#f6e7bf" stop-opacity="0"/></radialGradient>
+      <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b111c"/><stop offset=".42" stop-color="#0b111c" stop-opacity=".55"/><stop offset=".7" stop-color="#0b111c" stop-opacity="0"/></linearGradient>
+      <radialGradient id="torch"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="1200" height="360" fill="url(#sky)"/>
+    <g fill="#cfd8ea" opacity=".55"><circle cx="560" cy="40" r="1.2"/><circle cx="640" cy="90" r="1"/><circle cx="720" cy="30" r="1.4"/><circle cx="1010" cy="60" r="1"/><circle cx="1110" cy="30" r="1.3"/><circle cx="905" cy="22" r="1"/><circle cx="480" cy="80" r="1"/><circle cx="1160" cy="110" r="1"/></g>
+    <circle cx="820" cy="78" r="120" fill="url(#moonGlow)"/>
+    <circle cx="820" cy="78" r="34" fill="#f3e3b8"/>
+    <circle cx="808" cy="70" r="6" fill="#e3cf9c" opacity=".7"/><circle cx="830" cy="92" r="4" fill="#e3cf9c" opacity=".6"/>
+    <path d="M0 250 L120 190 L230 230 L360 160 L480 220 L600 170 L720 225 L860 150 L1000 210 L1120 170 L1200 200 V360 H0Z" fill="#17213a"/>
+    <path d="M0 290 L160 240 L300 275 L460 230 L620 280 L780 235 L940 270 L1080 232 L1200 260 V360 H0Z" fill="#121a2d"/>
+    <g fill="#0e1524">
+      <rect x="610" y="210" width="380" height="110"/>
+      <rect x="590" y="190" width="40" height="130"/><rect x="970" y="190" width="40" height="130"/>
+      <path d="M582 192 h56 l-28 -28z M962 192 h56 l-28 -28z"/>
+      <rect x="720" y="150" width="160" height="70"/>
+      <path d="M690 156 h220 l-30 -26 h-160z"/>
+      <rect x="752" y="108" width="96" height="30"/>
+      <path d="M730 112 h140 l-24 -22 h-92z"/>
+      <g fill="#0b111c"><rect x="636" y="214" width="12" height="8"/><rect x="664" y="214" width="12" height="8"/><rect x="692" y="214" width="12" height="8"/><rect x="900" y="214" width="12" height="8"/><rect x="928" y="214" width="12" height="8"/><rect x="956" y="214" width="12" height="8"/></g>
+      <path d="M780 320 v-40 a20 20 0 0 1 40 0 v40z" fill="#1d1508"/>
+    </g>
+    <g><circle cx="775" cy="268" r="16" fill="url(#torch)"/><circle cx="825" cy="268" r="16" fill="url(#torch)"/><circle cx="610" cy="186" r="12" fill="url(#torch)"/><circle cx="990" cy="186" r="12" fill="url(#torch)"/>
+      <circle cx="775" cy="268" r="2.5" fill="#ffd27a"/><circle cx="825" cy="268" r="2.5" fill="#ffd27a"/><circle cx="610" cy="186" r="2" fill="#ffd27a"/><circle cx="990" cy="186" r="2" fill="#ffd27a"/></g>
+    <g class="flag"><rect x="1092" y="40" width="5" height="300" fill="#2b2418"/><path d="M1097 46 C1140 60 1160 40 1200 52 V170 C1160 158 1140 178 1097 164 Z" fill="#1f2b55"/><path d="M1140 92 l10 -14 10 14 -10 22z M1130 100 l30 0" stroke="#c9a14f" stroke-width="2" fill="#c9a14f" opacity=".85"/></g>
+    <rect width="1200" height="360" fill="url(#fade)"/>
+    <rect y="300" width="1200" height="60" fill="#0b111c" opacity=".55"/>
+  </svg>
+  <div class="hero-in">
+    <div class="kicker" id="heroKicker">KINGDOM 1365</div>
+    <h1 id="heroTitle">멤버 명단</h1>
+    <div class="hstats" id="heroStats"></div>
+  </div>
+</section>
+
+<div id="sampleBar" class="sample" hidden></div>
+<main id="main" class="main" tabindex="-1"></main>
+<div id="modal" class="modal-root"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

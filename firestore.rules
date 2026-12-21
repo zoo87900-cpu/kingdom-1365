@@ -1,0 +1,36 @@
+rules_version = '2';
+// Kingdom 1365 대시보드 보안 규칙
+// ⚠️ 아래 ADMIN_EMAIL 을 config.js 의 adminEmail 과 똑같이 바꿔 주세요.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == 'ADMIN_EMAIL';
+    }
+    function signedIn() { return request.auth != null; }
+
+    // 누구나 보기, 관리자만 수정
+    match /members/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /farms/{id}   { allow read: if true; allow write: if isAdmin(); }
+    match /flags/{id}   { allow read: if true; allow write: if isAdmin(); }
+
+    // 설정과 합계. 합계(attendAgg, osirisAgg)는 연맹원이 응답할 때 함께 갱신됨
+    match /meta/{id} {
+      allow read: if true;
+      allow write: if isAdmin() || (signedIn() && id in ['attendAgg', 'osirisAgg']);
+    }
+
+    // 개인 응답: 본인(같은 브라우저)과 관리자만 보고 고칠 수 있음
+    match /attendResp/{uid}  { allow read, write: if isAdmin() || (signedIn() && request.auth.uid == uid); }
+    match /osirisVotes/{uid} { allow read, write: if isAdmin() || (signedIn() && request.auth.uid == uid); }
+
+    // KvK 기록 제출: 본인은 검토 대기 상태로만 제출/수정, 승인은 관리자만
+    match /reports/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create, update: if isAdmin() || (signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && id == request.auth.uid + '_' + request.resource.data.gid);
+      allow delete: if isAdmin();
+    }
+  }
+}
