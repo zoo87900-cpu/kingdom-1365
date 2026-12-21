@@ -7,7 +7,14 @@ window.KD_CONFIG = {
   kingdom: "1365",
 
   // Firebase 콘솔 > 프로젝트 설정 > 내 앱 > SDK 설정 및 구성 에서 복사한 값
-  firebase: null,
+  firebase: {
+    apiKey: "AIzaSyCHmkUDArZEIUk2MBODXfrBGXMSowlwLYs",
+    authDomain: "kingdom-1365.firebaseapp.com",
+    projectId: "kingdom-1365",
+    storageBucket: "kingdom-1365.firebasestorage.app",
+    messagingSenderId: "201657463874",
+    appId: "1:201657463874:web:f8504f0d735bac19ed69db"
+  },
   /* 예시
   firebase: {
     apiKey: "AIza...",
@@ -20,5 +27,5 @@ window.KD_CONFIG = {
   */
 
   // Firebase Authentication 에 만든 관리자 계정 이메일 (비밀번호는 로그인 창에서 입력)
-  adminEmail: ""
+  adminEmail: "zoo8790@naver.com"
 };

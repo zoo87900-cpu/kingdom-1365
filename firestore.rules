@@ -1,10 +1,10 @@
 rules_version = '2';
 // Kingdom 1365 대시보드 보안 규칙
-// ⚠️ 아래 ADMIN_EMAIL 을 config.js 의 adminEmail 과 똑같이 바꿔 주세요.
+// ⚠️ 관리자 이메일: config.js 의 adminEmail 과 같아야 해요.
 service cloud.firestore {
   match /databases/{database}/documents {
     function isAdmin() {
-      return request.auth != null && request.auth.token.email == 'ADMIN_EMAIL';
+      return request.auth != null && request.auth.token.email == 'zoo8790@naver.com';
     }
     function signedIn() { return request.auth != null; }
 
