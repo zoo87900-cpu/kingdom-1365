@@ -23,7 +23,7 @@ export const sn = n => {
   return s + a;
 };
 export const signed = n => isNum(n) ? (n > 0 ? "+" : "") + nf(n) : "—";
-export const toInt = v => { if (v === null || v === undefined) return null; const s = String(v).replace(/[^\d.\-]/g, ""); if (!s || s === "-" || s === ".") return null; const n = Number(s); return isNaN(n) ? null : Math.round(n); };
+export const toInt = v => { if (v === null || v === undefined) return null; const u = String(v).trim().match(/^(-?[\d.,]+)\s*([kmbt])$/i); if (u) { const x = parseFloat(u[1].replace(/,/g, "")); return isNaN(x) ? null : Math.round(x * { k: 1e3, m: 1e6, b: 1e9, t: 1e12 }[u[2].toLowerCase()]); } const s = String(v).replace(/[^\d.\-]/g, ""); if (!s || s === "-" || s === ".") return null; const n = Number(s); return isNaN(n) ? null : Math.round(n); };
 export const now = () => new Date().toISOString();
 export const uidGen = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 const TAGCH = /[ᴬᴮᴰᴱᴳᴴᴵᴶᴷᴸᴹᴺᴼᴾᴿᵀᵁᵂᵃᵇᵈᵉᵍʰᶦʲᵏˡᵐⁿᵒᵖʳˢᵗᵘᵛʷˣʸᶻ™ᵀᴹ丶〇㋛シ]/g;
