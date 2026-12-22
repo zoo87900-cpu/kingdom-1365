@@ -54,7 +54,7 @@ VIEWS.admin = {
     ${sec("a-imp", "데이터 가져오기 (전투력 · KP · 처치 · 공훈)", "upload", `<p class="sub" style="margin-top:0">ProKingdoms·엑셀·구글 시트에서 표를 복사해 붙여넣으세요. 첫 줄이 제목이면 열을 자동으로 알아봐요 (ID, 닉네임, 전투력, KP, KP 증가, T4, T5, 전사, 공훈, 교환비). 제목이 없으면 <b>ID · 닉네임 · 전투력 · KP</b> 순서로 읽어요.</p>
       <textarea class="in" id="impTxt" placeholder="ID&#9;닉네임&#9;전투력&#9;KP&#10;31677102&#9;Nova&#9;95605752&#9;14892944955"></textarea>
       <div style="display:flex;flex-wrap:wrap;gap:4px 18px;margin:10px 0"><label class="check"><input type="checkbox" id="impNew" ${mlist().length ? "" : "checked"}> 명단에 없는 ID는 새 멤버로 추가</label><label class="check"><input type="checkbox" id="impStamp" checked> 명단 갱신 시각을 지금으로</label></div>
-      <div id="impPrev"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn">파일 불러오기<input type="file" id="impFile" accept=".tsv,.csv,.txt,text/plain,text/csv,text/tab-separated-values" hidden></label><button class="btn" data-act="impPreview" type="button">미리 보기</button><button class="btn gold" data-act="impApply" type="button">적용</button></div>`)}
+      <div id="impPrev"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="impBuiltin" type="button">SH2 명단 불러오기 (12/22)</button><label class="btn">파일 불러오기<input type="file" id="impFile" accept=".tsv,.csv,.txt,text/plain,text/csv,text/tab-separated-values" hidden></label><button class="btn" data-act="impPreview" type="button">미리 보기</button><button class="btn gold" data-act="impApply" type="button">적용</button></div>`)}
     ${sec("a-farm", "농장 가져오기", "wheat", `<p class="sub" style="margin-top:0">농장 ID · 닉네임 · 전투력 (· 메인 ID) 순서, 또는 제목 줄을 넣어 붙여넣으세요. 메인 ID가 없으면 닉네임이 비슷한 멤버에 자동으로 연결해요. 전투력 ${sn(st.farmMin)} 미만은 건너뛰어요.</p>
       <textarea class="in" id="farmTxt" placeholder="농장ID&#9;닉네임&#9;전투력&#9;메인ID"></textarea>
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn gold" data-act="farmImp" type="button">농장 넣기</button><button class="btn" data-act="farmRelink" type="button">미연결 농장 자동 연결 다시 하기</button></div>`)}
@@ -122,6 +122,13 @@ function buildImport() {
 ACTS.impPreview = () => {
   const r = buildImport(), lab = { gid: "ID", name: "닉네임", power: "전투력", kp: "KP", gain: "KP 증가", t4: "T4", t5: "T5", dead: "전사", merit: "공훈", exchange: "교환비", main: "메인", rank: "직책(R4·R5→임원)" };
   $("#impPrev").innerHTML = `<div class="note" style="margin-bottom:10px">읽은 열: <b>${r.cols.map(c => lab[c] || c).join(" · ") || "없음"}</b>${r.header ? "" : " (제목 줄 없음)"}<br>갱신 ${r.upd.length}명 · 새로 추가 ${r.add.length}명 · 건너뜀 ${r.skip + r.notIn}줄${r.notIn ? ` (명단에 없는 ID ${r.notIn}개 — 넣으려면 "새 멤버로 추가"를 켜 주세요)` : ""}${r.add.length ? `<br>새 멤버: ${r.add.slice(0, 8).map(d => nm(d.name)).join(", ")}${r.add.length > 8 ? " …" : ""}` : ""}</div>`;
+};
+ACTS.impBuiltin = async el => {
+  let txt; try { const r = await fetch("data/sh2_members_1365.csv", { cache: "no-store" }); if (!r.ok) throw 0; txt = (await r.text()).replace(/^\uFEFF/, ""); } catch { return toast("명단 파일을 불러오지 못했어요. 새로고침 후 다시 해 주세요."); }
+  if (el?.dataset.v === "apply") { location.hash = "#admin"; await new Promise(r => setTimeout(r, 250)); }
+  const t = $("#impTxt"), n = $("#impNew"); if (!t) return;
+  t.value = txt; if (n) n.checked = true; ACTS.impPreview();
+  if (el?.dataset.v === "apply") { document.getElementById("a-imp")?.scrollIntoView({ behavior: "smooth" }); ACTS.impApply(); }
 };
 ACTS.impApply = async () => {
   const r = buildImport(); if (!r.upd.length && !r.add.length) return toast("넣을 줄이 없어요. 미리 보기로 확인해 주세요.");

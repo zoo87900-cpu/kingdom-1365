@@ -358,3 +358,5 @@ body{min-height:100vh;background-repeat:no-repeat;background-attachment:fixed}
 .lang button{background:none;border:0;padding:6px 10px;min-height:36px;font-size:13px;font-weight:700;color:var(--ink2);cursor:pointer}
 .lang button.on{background:linear-gradient(180deg,#f0c873,#d6a443);color:#1b1407}
 @media(max-width:600px){.lang button{padding:6px 8px}.hdr-act{gap:6px}#adminBtn{padding:6px 9px}}
+.lang button{white-space:nowrap}
+@media(max-width:440px){.brand{font-size:15px;gap:6px}.brand .crest{width:26px;height:auto}.brand .tag-jst{display:none}.lang button{padding:5px 7px;font-size:12px;min-height:32px}#adminBtn{font-size:12px;padding:5px 8px;white-space:nowrap}}

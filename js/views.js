@@ -115,7 +115,7 @@ VIEWS.roster = {
         <div class="two c1 num"><b class="gold-t">${isNum(m.exchange) ? Number(m.exchange).toFixed(2) + "배" : "—"}</b><span>${nf(m.power)}</span></div>
         <div class="two c2 num"><b class="mint-t">${signed(gain(m))}</b><span class="blue-t">${nf(m.kp)}</span></div>
         <div class="chips">${roleChips(m.roles) || `<span class="tag">미배정</span>`}</div>${ic("chev", "chev")}</div>`).join("")
-        : `<div class="empty">${all.length ? "조건에 맞는 멤버가 없어요" : "아직 명단이 없어요. 관리자가 \"관리 → 데이터 가져오기\"로 넣을 수 있어요."}</div>`}
+        : `<div class="empty">${all.length ? "조건에 맞는 멤버가 없어요" : "아직 명단이 없어요. 관리자가 \"관리 → 데이터 가져오기\"로 넣을 수 있어요."}${!all.length && A.admin ? `<div style="margin-top:12px"><button class="btn gold" data-act="impBuiltin" data-v="apply" type="button">SH2 연맹원 155명 넣기 (12/22 기준)</button></div>` : ""}</div>`}
     </section>
     <div class="foot"><span>${ic("clock").replace("<svg", '<svg style="width:14px;height:14px;vertical-align:-2px"')} 명단 갱신 ${stamp(st.dataAt)}</span>
       <span>전투력 · KP 출처 ${st.sourceUrl ? `<a href="${esc(/^https:\/\//.test(st.sourceUrl) ? st.sourceUrl : "#")}" target="_blank" rel="noopener" class="gold-t">${esc(st.source || "링크")}</a>` : esc(st.source || "관리자 입력")}</span></div>`;
