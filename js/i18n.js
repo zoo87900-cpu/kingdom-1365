@@ -72,7 +72,7 @@ const DICT = {
   "config.js 에 adminEmail 이 비어 있어요.": "adminEmail is empty in config.js.", "비밀번호가 맞지 않아요.": "Wrong password.",
   "관리자 로그인 후 수정": "Log in as admin to edit", "복사했어요": "Copied", "ID를 복사했어요": "ID copied", "링크를 복사했어요": "Link copied", "현황 링크를 복사했어요": "Results link copied",
   // 히어로 통계
-  "활동 멤버": "Active members", "총 전투력": "Total power", "평균 전투력": "Avg. power", "배정 완료": "Assigned", "미배정": "Unassigned", "동행 농장": "Escort farms",
+  "활동 멤버": "Active members", "총 전투력": "Total power", "평균 전투력": "Avg. power", "총 킬포인트": "Total kill points", "평균 킬포인트": "Avg. kill points", "배정 완료": "Assigned", "미배정": "Unassigned", "동행 농장": "Escort farms",
   "깃발": "Flags", "편성 완료": "Complete", "현재 부대": "Troops", "후보": "Candidates", "병종 확인": "Troop type known", "배정 인원": "Assigned",
   "대상": "Eligible", "출전": "Deployed", "전용 부대": "Swarm troops", "전체 농장": "All farms", "메인 연결": "Linked", "미연결": "Unlinked",
   "진행 상태": "Status", "응답": "Responses", "후보 시간": "Candidate times", "진행": "Open", "대기": "Idle", "총 시즌 공훈": "Total season merit",

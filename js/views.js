@@ -82,7 +82,9 @@ function bindList() {
   bindSearch("q", "q");
   const r = $("#roleSel"); if (r) r.onchange = () => { UI.role = r.value; rerender(); };
 }
-const heroMembers = t => () => { const a = activeM(), tp = sum(a, m => m.power); return { title: t, stats: [["users", "활동 멤버", a.length, "명"], ["swords", "총 전투력", sn(tp)], ["chart", "평균 전투력", a.length ? sn(tp / a.length) : "—"]] }; };
+const heroMembers = t => () => { const a = activeM(), tp = sum(a, m => m.power), kn = a.filter(m => isNum(m.kp)), tk = sum(kn, m => m.kp);
+  return { title: t, stats: [["users", "활동 멤버", a.length, "명"], ["swords", "총 전투력", sn(tp)], ["chart", "평균 전투력", a.length ? sn(tp / a.length) : "—"], "br",
+    ["target", "총 킬포인트", kn.length ? sn(tk) : "—"], ["chart", "평균 킬포인트", kn.length ? sn(tk / kn.length) : "—"]] }; };
 
 const SORTS = { exchange: m => m.exchange, power: m => m.power, gain: m => gain(m), kp: m => m.kp, name: m => m.name, gid: m => Number(m.gid), roles: m => (m.roles || []).length };
 VIEWS.roster = {

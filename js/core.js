@@ -17,6 +17,7 @@ export const nf = n => isNum(n) ? Number(n).toLocaleString("ko-KR") : "—";
 export const sn = n => {
   if (!isNum(n)) return "—";
   const a = Math.abs(n), s = n < 0 ? "-" : "";
+  if (a >= 1e12) return s + (a / 1e12).toFixed(2) + "T";
   if (a >= 1e9) return s + (a / 1e9).toFixed(2) + "B";
   if (a >= 1e6) return s + (a / 1e6).toFixed(2) + "M";
   if (a >= 1e3) return s + (a / 1e3).toFixed(1) + "K";
@@ -282,7 +283,7 @@ export function render() {
   const hero = view.hero ? view.hero() : { title: "", stats: [] };
   $("#heroKicker").textContent = hero.kicker || `JST · KINGDOM ${KD}`;
   $("#heroTitle").textContent = hero.title;
-  $("#heroStats").innerHTML = (hero.stats || []).map(([i, l, val, unit]) => `<div class="hstat">${ic(i)}<span>${esc(l)}</span><b class="num">${esc(val)}</b>${unit ? `<small>${esc(unit)}</small>` : ""}</div>`).join("") + (hero.extra || "");
+  $("#heroStats").innerHTML = (hero.stats || []).map(s => { if (s === "br") return `<i class="hbreak" aria-hidden="true"></i>`; const [i, l, val, unit] = s; return `<div class="hstat">${ic(i)}<span>${esc(l)}</span><b class="num">${esc(val)}</b>${unit ? `<small>${esc(unit)}</small>` : ""}</div>`; }).join("") + (hero.extra || "");
   document.title = `${hero.title} · Kingdom ${KD}`;
   // 포커스 유지
   const ae = document.activeElement, aid = ae && ae.id && $("#main").contains(ae) ? ae.id : null;
