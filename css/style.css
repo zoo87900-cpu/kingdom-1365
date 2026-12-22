@@ -351,3 +351,5 @@ img.crest{width:30px;height:auto;filter:drop-shadow(0 2px 4px #0008)}
 .qlinks a{color:#ffd1ea}
 .sample div{background:#2c1f10}
 @media(max-width:760px){.hero-art{opacity:.38}.hero-in{text-shadow:0 1px 8px #000}.hstat{color:var(--ink)}}
+html{background:var(--bg)}
+body{min-height:100vh;background-repeat:no-repeat;background-attachment:fixed}
