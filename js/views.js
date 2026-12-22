@@ -1,5 +1,5 @@
 // 탭 화면: 멤버 명단, 역할 배정, 전쟁 준비, 깃발조, 공수성, 스웜조, 농장 관리, 오시리스, KvK 기여도
-import { S, UI, A, VIEWS, ACTS, KD, $, esc, nf, sn, signed, isNum, toInt, now, uidGen, av, ic, medal, stamp, fmtKST,
+import { nm, S, UI, A, VIEWS, ACTS, KD, $, esc, nf, sn, signed, isNum, toInt, now, uidGen, av, ic, medal, stamp, fmtKST,
   ROLES, UNITS, LEVEL, settings, mlist, activeM, byId, gain, roleChips, sum, openModal, closeModal, dlgHead, confirmDlg,
   toast, rerender, hashRaw, adminLoginDlg, normName } from "./core.js";
 
@@ -22,7 +22,7 @@ function memberDlg(gid) {
     ["전투력", nf(m.power)], ["누적 KP", nf(m.kp)], ["이번 KvK 증가 KP", signed(gain(m))],
     ["KP 기록", stamp(m.kpAt || st.dataAt)], ["교환비", isNum(m.exchange) ? Number(m.exchange).toFixed(2) + "배" : "—"],
     ["시즌 공훈", nf(m.merit)], ["상태", m.status === "hold" ? "보류" : "활동"], ["역할", (m.roles || []).join(" · ") || "미배정"], ["농장", farms ? farms + "개" : "—"]];
-  openModal(`${dlgHead("멤버 정보")}<div style="display:flex;gap:14px;align-items:center">${av(m.name, "lg")}<b style="font-size:17px">${esc(m.name)}</b></div>
+  openModal(`${dlgHead("멤버 정보")}<div style="display:flex;gap:14px;align-items:center">${av(m.name, "lg")}<b style="font-size:17px">${nm(m.name)}</b></div>
     <dl class="dl">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd class="num">${v}</dd></div>`).join("")}</dl>
     <button class="btn" style="width:100%" data-act="adminLogin" type="button">${ic("lock")} 관리자 로그인 후 수정</button>`);
 }
@@ -110,7 +110,7 @@ VIEWS.roster = {
       <div class="mt-h"><span>순위</span>${head("name", "멤버")}${head("gid", "멤버 ID")}<span>${head("exchange", "교환비")}${head("power", "전투력")}</span><span>${head("gain", "증가 KP")}${head("kp", "누적 KP")}</span>${head("roles", "역할")}<span></span></div>
       ${rows.length ? rows.map(m => `<div class="mt-r" data-act="member" data-gid="${esc(m.gid)}" role="button" tabindex="0">
         <div class="rank num">${rankOf(m)}</div>
-        <div class="who">${av(m.name)}<span>${esc(m.name)}</span></div>
+        <div class="who">${av(m.name)}<span>${nm(m.name)}</span></div>
         <div class="gid num">${esc(m.gid)}<button class="copy" type="button" data-act="copy" data-v="${esc(m.gid)}" aria-label="${esc(m.gid)} 복사">${ic("copy")}</button></div>
         <div class="two c1 num"><b class="gold-t">${isNum(m.exchange) ? Number(m.exchange).toFixed(2) + "배" : "—"}</b><span>${nf(m.power)}</span></div>
         <div class="two c2 num"><b class="mint-t">${signed(gain(m))}</b><span class="blue-t">${nf(m.kp)}</span></div>
@@ -135,7 +135,7 @@ VIEWS.roles = {
     const hasCombat = m => UNITS.some(([u]) => m.combat?.[u]?.atk || m.combat?.[u]?.def);
     return `${listToolbar(false)}${groups.filter(([r, l]) => l.length || r !== "미배정").map(([r, list]) => `<section class="card">
       <div class="card-h"><h2>${ic(r === "임원" ? "crown" : r === "미배정" ? "user" : "flag")}${esc(r)} <span class="cnt-g">${list.length}명</span></h2></div>
-      <div class="card-b">${list.length ? `<div class="mgrid">${list.map(m => `<button class="mchip" type="button" data-act="member" data-gid="${esc(m.gid)}">${av(m.name)}<span><b>${esc(m.name)}</b><small class="num">${nf(m.power)}${(r === "집결장" || r === "수성장") && hasCombat(m) ? ` <em>공수성 연동</em>` : ""}${(m.roles || []).filter(x => x !== r).map(x => ` <em>+ ${esc(x)}</em>`).join("")}</small></span></button>`).join("")}</div>` : `<div class="empty">배정된 멤버가 없어요</div>`}</div></section>`).join("")}
+      <div class="card-b">${list.length ? `<div class="mgrid">${list.map(m => `<button class="mchip" type="button" data-act="member" data-gid="${esc(m.gid)}">${av(m.name)}<span><b>${nm(m.name)}</b><small class="num">${nf(m.power)}${(r === "집결장" || r === "수성장") && hasCombat(m) ? ` <em>공수성 연동</em>` : ""}${(m.roles || []).filter(x => x !== r).map(x => ` <em>+ ${esc(x)}</em>`).join("")}</small></span></button>`).join("")}</div>` : `<div class="empty">배정된 멤버가 없어요</div>`}</div></section>`).join("")}
       ${A.admin ? `<p class="sub">멤버를 누르면 역할을 바꿀 수 있어요.</p>` : ""}`;
   },
   after: bindList,
@@ -155,7 +155,7 @@ VIEWS.war = {
   },
   render() {
     const a = activeM().sort(byPower), w = S.meta.war || {};
-    const chip = (m, g) => `<button class="mchip${A.admin ? "" : " static"}" type="button" ${A.admin ? `data-act="warSet" data-gid="${esc(m.gid)}"` : "tabindex=\"-1\""}>${av(m.name, "sm")}<span><b>${esc(m.name)}</b><small class="num">${g === "tp" ? (withFarms(m.gid) ? `농장 ${withFarms(m.gid)}개 동행` : "단독 이동") : sn(m.power)}</small></span></button>`;
+    const chip = (m, g) => `<button class="mchip${A.admin ? "" : " static"}" type="button" ${A.admin ? `data-act="warSet" data-gid="${esc(m.gid)}"` : "tabindex=\"-1\""}>${av(m.name, "sm")}<span><b>${nm(m.name)}</b><small class="num">${g === "tp" ? (withFarms(m.gid) ? `농장 ${withFarms(m.gid)}개 동행` : "단독 이동") : sn(m.power)}</small></span></button>`;
     const un = a.filter(m => !m.war);
     return `<nav class="qlinks" aria-label="바로가기">
       <a href="#attend">${ic("clock")} 참전 시간 조사</a><a href="#attend-chart">${ic("chart")} 시간별 인원 보기</a>
@@ -202,7 +202,7 @@ VIEWS.flags = {
       <div class="bar" style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px"><h3 style="margin:0">부대 편성</h3>${A.admin ? `<button class="btn sm line" data-act="entryEdit" data-i="-1" type="button">${ic("plus")} 편성 추가</button>` : ""}</div>
       <div style="margin-top:12px">${es.length ? es.map((e, i) => { const m = byId(e.gid) || { name: nameOf(e.gid) };
         const boxes = [...Array(e.main || 0)].map((_, k) => ["주캐", `주캐 ${k + 1}`]).concat([...Array(e.alt || 0)].map((_, k) => ["부캐", `부캐 ${k + 1}`]));
-        return `<div class="entry"><div class="entry-h"><div style="display:flex;gap:12px;align-items:center">${av(m.name)}<div><b>${esc(m.name)}</b><div class="sub">${e.main ? `주캐 ${e.main}개` : ""}${e.main && e.alt ? " · " : ""}${e.alt ? `부캐 ${e.alt}개` : ""}${!e.main && e.alt ? " · 부캐만 출전" : ""}</div></div></div>
+        return `<div class="entry"><div class="entry-h"><div style="display:flex;gap:12px;align-items:center">${av(m.name)}<div><b>${nm(m.name)}</b><div class="sub">${e.main ? `주캐 ${e.main}개` : ""}${e.main && e.alt ? " · " : ""}${e.alt ? `부캐 ${e.alt}개` : ""}${!e.main && e.alt ? " · 부캐만 출전" : ""}</div></div></div>
           <div style="display:flex;gap:8px;align-items:center"><b class="gold-t num">${nf(entryTotal(e))}명</b>${A.admin ? `<button class="btn sm" data-act="entryEdit" data-i="${i}" type="button">수정</button>` : ""}</div></div>
           <div class="troop">${boxes.map(([t, l]) => `<div><span>${t}</span>${l}<b class="num" style="margin-left:auto">${nf(e.per)}명</b></div>`).join("")}</div></div>`; }).join("") : `<div class="sub">편성된 부대가 없어요.</div>`}</div>
     </div></section><div class="foot"><span>깃발조 수정 ${stamp(f.updatedAt)}</span></div>`;
@@ -241,7 +241,7 @@ VIEWS.combat = {
       const pick = l => c.filter(m => lv(m, u, s) === l);
       const okN = c.filter(m => lv(m, u, s)).length;
       return `<div class="usec"><div class="t"><span>${ic(si).replace("<svg", '<svg style="width:14px;height:14px;vertical-align:-2px"')} ${sl}</span><span>가능 ${okN}명</span></div>
-        ${[["main", "메인", "red"], ["sub", "서브", "blue"]].map(([l, ll, cl]) => { const p = pick(l); return `<div class="slot"><span class="tag ${cl}">${ll} ${p.length || ""}</span><div>${p.length ? p.map(m => `<div style="display:flex;gap:8px;align-items:center;margin-bottom:4px">${av(m.name, "sm")}${esc(m.name)}</div>`).join("") : `<span class="mute-t">미배정</span>`}</div></div>`; }).join("")}</div>`; }).join("")}</article>`;
+        ${[["main", "메인", "red"], ["sub", "서브", "blue"]].map(([l, ll, cl]) => { const p = pick(l); return `<div class="slot"><span class="tag ${cl}">${ll} ${p.length || ""}</span><div>${p.length ? p.map(m => `<div style="display:flex;gap:8px;align-items:center;margin-bottom:4px">${av(m.name, "sm")}${nm(m.name)}</div>`).join("") : `<span class="mute-t">미배정</span>`}</div></div>`; }).join("")}</div>`; }).join("")}</article>`;
     let list = c.filter(m => matchQ(m, UI.combatQ) || String(m.commanders || "").includes(UI.combatQ));
     if (UI.combatUnit === "lead") list = list.filter(m => m.leadership);
     else if (UI.combatUnit) list = list.filter(m => lv(m, UI.combatUnit, "atk") || lv(m, UI.combatUnit, "def"));
@@ -256,7 +256,7 @@ VIEWS.combat = {
       <select class="in" id="cr" style="width:auto" aria-label="역할">${opt("", "전체 역할", UI.combatRole)}${opt("atk", "공성", UI.combatRole)}${opt("def", "수성", UI.combatRole)}${opt("wait", "확인 대기", UI.combatRole)}</select></div></div>
     ${list.length ? `<div class="grid3">${list.map(m => { const as = assigned(m), cm = String(m.commanders || "").split(/[,\n]/).map(x => x.trim()).filter(Boolean);
       return `<article class="ccard${A.admin ? " click" : ""}" ${A.admin ? `data-act="combatEdit" data-gid="${esc(m.gid)}" role="button" tabindex="0"` : ""}>
-      <div style="display:flex;gap:12px;align-items:center">${av(m.name)}<div><b>${esc(m.name)}</b><div class="sub num">${sn(m.power)} · ${esc(m.gid)}</div></div></div>
+      <div style="display:flex;gap:12px;align-items:center">${av(m.name)}<div><b>${nm(m.name)}</b><div class="sub num">${sn(m.power)} · ${esc(m.gid)}</div></div></div>
       <div class="chips" style="margin-top:10px">${as.length ? as.map(([t, l]) => `<span class="tag ${l === "main" ? "red" : "blue"}">${t}</span>`).join("") : `<span class="tag">확인 대기</span>`}${m.leadership ? `<span class="tag gold">리더십</span>` : ""}</div>
       <div class="matrix"><span></span>${UNITS.map(([, l]) => `<span class="hd">${l}</span>`).join("")}<span class="rl">공성</span>${UNITS.map(([u]) => cell(m, u, "atk")).join("")}<span class="rl">수성</span>${UNITS.map(([u]) => cell(m, u, "def")).join("")}</div>
       ${cm.length ? `<div class="cmds"><h4><span>사령관</span><span>${cm.length}명</span></h4><div class="chips">${cm.map(x => `<span class="tag">${esc(x)}</span>`).join("")}</div></div>` : `<div class="note" style="text-align:center">사령관 조사 대기</div>`}
@@ -289,7 +289,7 @@ VIEWS.swarm = {
   render() {
     const st = settings(), sw = S.meta.swarm || {};
     const on = activeM().filter(m => m.swarm > 0).sort(byPower), wait = activeM().filter(m => !(m.swarm > 0) && (m.power || 0) >= st.swarmMin).sort(byPower);
-    const card = (m, t) => `<button class="mchip${A.admin ? "" : " static"}" style="background:var(--panel);border:1px solid var(--line);padding:12px" type="button" ${A.admin ? `data-act="swarmSet" data-gid="${esc(m.gid)}"` : "tabindex=\"-1\""}>${av(m.name)}<span><b>${esc(m.name)}</b><small class="num">${sn(m.power)} · ${esc(m.gid)}${t ? ` <em>· 전용 ${m.swarm}부대</em>` : ""}</small></span></button>`;
+    const card = (m, t) => `<button class="mchip${A.admin ? "" : " static"}" style="background:var(--panel);border:1px solid var(--line);padding:12px" type="button" ${A.admin ? `data-act="swarmSet" data-gid="${esc(m.gid)}"` : "tabindex=\"-1\""}>${av(m.name)}<span><b>${nm(m.name)}</b><small class="num">${sn(m.power)} · ${esc(m.gid)}${t ? ` <em>· 전용 ${m.swarm}부대</em>` : ""}</small></span></button>`;
     return `<section class="card"><div class="card-b"><div class="bar"><h2 style="margin:0;font-size:19px;display:flex;gap:8px;align-items:center">${ic("flag").replace("<svg", '<svg style="width:18px;height:18px;color:var(--gold)"')} ${sw.target ? `공격할 깃발 · ${esc(sw.target)}` : "공격할 깃발 미지정"}</h2>${A.admin ? `<button class="btn sm" data-act="swarmCfg" type="button">설정</button>` : ""}</div><p class="sub" style="margin:6px 0 0">지정된 깃발을 스웜 전용 부대로 동시에 공격합니다.</p></div></section>
     <details class="box"><summary>${ic("swords").replace("<svg", '<svg style="width:18px;height:18px;color:var(--gold)"')} 스웜 사령관 조합 <span class="sub">${sw.noteAt ? fmtKST(sw.noteAt, { month: "numeric", day: "numeric" }) : ""}</span></summary><div class="card-b">${sw.note ? esc(sw.note) : "아직 정한 조합이 없어요."}</div></details>
     <div class="bar"><h2 class="h2" style="margin:0">출전 명단 <span class="gold-t">${on.length}명</span></h2><span class="sub">전용 부대 ${sum(on, m => m.swarm)}개</span></div>
@@ -328,7 +328,7 @@ VIEWS.farms = {
     const cnt = gid => all.filter(f => f.main === gid).length;
     const mains = mlist().sort((a, b) => String(a.name).localeCompare(String(b.name), "ko"));
     const status = (lbl, map, v) => `<div><span>${lbl}</span>${esc(map[v || ""])}</div>`;
-    const row = f => `<div class="frow${A.admin ? " click" : ""}" ${A.admin ? `data-act="farmEdit" data-id="${esc(f.fid)}" role="button" tabindex="0"` : ""}><div><b>${esc(f.name)}</b><div class="sub num">${esc(f.fid)}${f.auto ? ` <em class="gold-t" style="font-style:normal">자동 연결</em>` : ""}${f.with ? ` <span class="tag mint">동행</span>` : ""}</div></div><div class="num">${nf(f.power)}</div>
+    const row = f => `<div class="frow${A.admin ? " click" : ""}" ${A.admin ? `data-act="farmEdit" data-id="${esc(f.fid)}" role="button" tabindex="0"` : ""}><div><b>${nm(f.name)}</b><div class="sub num">${esc(f.fid)}${f.auto ? ` <em class="gold-t" style="font-style:normal">자동 연결</em>` : ""}${f.with ? ` <span class="tag mint">동행</span>` : ""}</div></div><div class="num">${nf(f.power)}</div>
       <div class="st">${status("체류 상태", STAY, f.stay)}${status("휴가증", PASS, f.pass)}${status("매칭", MATCH, f.match)}</div></div>`;
     const sel = (id, lab, map, cur) => `<select class="in" id="${id}" style="width:auto" aria-label="${lab}">${opt("", lab, cur)}${Object.entries(map).map(([k, l]) => opt(k || "_", l, cur)).join("")}</select>`;
     return `<div class="bar"><span class="sub">전투력 ${sn(st.farmMin)} 이상 · 닉네임 자동 연결 ${all.filter(f => f.auto).length}개</span><span class="sub">갱신 ${stamp(st.farmAt)}</span></div>
@@ -338,7 +338,7 @@ VIEWS.farms = {
       <button class="btn" data-act="farmReset" type="button">필터 초기화</button></div>
       ${A.admin ? `<div class="right"><button class="btn line" data-act="farmEdit" type="button">${ic("plus")} 농장 추가</button></div>` : ""}</div>
     <div class="bar"><span class="sub" role="status">${list.length}개 표시</span><button class="btn sm" data-act="farmUnlinked" type="button">미연결 ${all.filter(f => !linked(f)).length}개</button></div>
-    ${keys.length ? `<div class="farmgrid">${keys.map(k => { const m = byId(k); return `<section class="card"><div class="card-h"><h3>${k === "_" ? `${ic("user")} 미연결` : `${av(m.name, "sm")} ${esc(m.name)}${m.status === "hold" ? " (보류)" : ""} <span class="sub num" style="font-weight:500">${esc(m.gid)} · ${sn(m.power)}</span>`}</h3><span class="tag">${groups[k].length}개</span></div>
+    ${keys.length ? `<div class="farmgrid">${keys.map(k => { const m = byId(k); return `<section class="card"><div class="card-h"><h3>${k === "_" ? `${ic("user")} 미연결` : `${av(m.name, "sm")} ${nm(m.name)}${m.status === "hold" ? " (보류)" : ""} <span class="sub num" style="font-weight:500">${esc(m.gid)} · ${sn(m.power)}</span>`}</h3><span class="tag">${groups[k].length}개</span></div>
       <div class="card-b" style="padding-top:4px;padding-bottom:4px">${groups[k].sort((a, b) => (b.power || 0) - (a.power || 0)).map(row).join("")}</div></section>`; }).join("")}</div>`
       : `<div class="card card-b empty">${all.length ? "조건에 맞는 농장이 없어요" : "아직 등록된 농장이 없어요. 관리 → 농장 가져오기로 한 번에 넣을 수 있어요."}</div>`}`;
   },
@@ -468,12 +468,12 @@ VIEWS.contrib = {
       <div class="kpi"><h3>전사 증가</h3><div class="v red-t num">${nf(sum(a, m => gain(m, "dead")))}</div><div class="s">KvK 첫 기록 대비</div></div>
       <div class="kpi"><h3>검토 대기</h3><div class="v num">${pend}건</div><div class="s">${A.admin ? `<a href="#admin" class="gold-t">관리에서 승인하기</a>` : "관리자가 승인하면 반영돼요"}</div></div></div>
     <section class="card"><div class="card-b bar"><div><b>내 기록 제출</b><div class="sub">본인 프로필을 고르고 게임 화면의 숫자를 넣으면, 관리자가 확인한 뒤 반영돼요. 로그인은 필요 없어요.</div>
-      ${mine.length ? `<div class="chips" style="margin-top:8px">${mine.map(r => `<span class="tag ${r.status === "approved" ? "mint" : r.status === "rejected" ? "red" : "gold"}">${esc(nameOf(r.gid))} · ${r.status === "approved" ? "반영됨" : r.status === "rejected" ? "반려됨" : "검토 대기"}</span>`).join("")}</div>` : ""}</div>
+      ${mine.length ? `<div class="chips" style="margin-top:8px">${mine.map(r => `<span class="tag ${r.status === "approved" ? "mint" : r.status === "rejected" ? "red" : "gold"}">${nm(nameOf(r.gid))} · ${r.status === "approved" ? "반영됨" : r.status === "rejected" ? "반려됨" : "검토 대기"}</span>`).join("")}</div>` : ""}</div>
       <a class="btn gold" href="#submit">${ic("upload")} 내 기록 제출하기</a></div></section>
-    ${short.length ? `<section class="card"><div class="card-h"><h2>${ic("target")}공훈 목표 미달 <span class="cnt-g">${short.length}명</span></h2><span class="sub">목표 ${nf(g)}</span></div><div class="card-b"><div class="mgrid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr))">${short.map(m => { const p = Math.min(100, (m.merit || 0) / g * 100); return `<div style="background:var(--panel2);border-radius:10px;padding:10px 12px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(m.name)}</b><span class="num">${nf(m.merit || 0)}</span></div><div class="progress gold" style="height:6px;margin:8px 0"><i style="width:${p}%"></i></div><div class="sub red-t num">${nf(g - (m.merit || 0))} 부족 · ${p.toFixed(0)}%</div></div>`; }).join("")}</div></div></section>` : ""}
+    ${short.length ? `<section class="card"><div class="card-h"><h2>${ic("target")}공훈 목표 미달 <span class="cnt-g">${short.length}명</span></h2><span class="sub">목표 ${nf(g)}</span></div><div class="card-b"><div class="mgrid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr))">${short.map(m => { const p = Math.min(100, (m.merit || 0) / g * 100); return `<div style="background:var(--panel2);border-radius:10px;padding:10px 12px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${nm(m.name)}</b><span class="num">${nf(m.merit || 0)}</span></div><div class="progress gold" style="height:6px;margin:8px 0"><i style="width:${p}%"></i></div><div class="sub red-t num">${nf(g - (m.merit || 0))} 부족 · ${p.toFixed(0)}%</div></div>`; }).join("")}</div></div></section>` : ""}
     <section class="card"><div class="card-h"><h2>${ic("chart")}개인별 기여 순위</h2><div class="right" style="display:flex;gap:8px">${searchBox("q", UI.q, "닉네임 또는 ID 검색")}<button class="btn" data-act="csv" type="button">CSV 받기</button></div></div>
       <div class="scroll"><table class="t"><thead><tr><th scope="col">#</th>${th("name", "멤버")}${th("merit", "시즌 공훈")}${th("pct", "달성률")}${th("t5", "T5 처치")}${th("t4", "T4 처치")}${th("kills", "총 처치")}${th("dead", "전사")}${th("gain", "증가 KP")}${th("power", "전투력")}</tr></thead>
-      <tbody>${rows.length ? rows.map((m, i) => `<tr data-act="member" data-gid="${esc(m.gid)}" style="cursor:pointer"><td class="num mute-t">${i + 1}</td><td><b>${esc(m.name)}</b> <span class="sub num">${esc(m.gid)}</span></td><td class="num gold-t"><b>${nf(m.merit)}</b></td><td>${g && isNum(m.merit) ? `<span class="pct${m.merit >= g ? " done" : ""}">${Math.round(m.merit / g * 100)}%</span>` : "—"}</td><td class="num">${nf(gain(m, "t5"))}</td><td class="num">${nf(gain(m, "t4"))}</td><td class="num"><b>${nf(kills(m))}</b></td><td class="num red-t">${nf(gain(m, "dead"))}</td><td class="num mint-t">${signed(gain(m))}</td><td class="num">${nf(m.power)}</td></tr>`).join("") : `<tr><td colspan="10" class="empty" style="text-align:center">아직 기록이 없어요</td></tr>`}</tbody></table></div></section>
+      <tbody>${rows.length ? rows.map((m, i) => `<tr data-act="member" data-gid="${esc(m.gid)}" style="cursor:pointer"><td class="num mute-t">${i + 1}</td><td><b>${nm(m.name)}</b> <span class="sub num">${esc(m.gid)}</span></td><td class="num gold-t"><b>${nf(m.merit)}</b></td><td>${g && isNum(m.merit) ? `<span class="pct${m.merit >= g ? " done" : ""}">${Math.round(m.merit / g * 100)}%</span>` : "—"}</td><td class="num">${nf(gain(m, "t5"))}</td><td class="num">${nf(gain(m, "t4"))}</td><td class="num"><b>${nf(kills(m))}</b></td><td class="num red-t">${nf(gain(m, "dead"))}</td><td class="num mint-t">${signed(gain(m))}</td><td class="num">${nf(m.power)}</td></tr>`).join("") : `<tr><td colspan="10" class="empty" style="text-align:center">아직 기록이 없어요</td></tr>`}</tbody></table></div></section>
     <div class="foot"><span>처치·전사는 KvK 첫 기록 대비 증가분이에요. 공훈은 최근 기록 값이에요.</span><span>${stamp(st.dataAt)} 기준</span></div>`;
   },
   after() { const q = $("#q"); if (q) q.oninput = () => { UI.q = q.value; rerender(); }; },

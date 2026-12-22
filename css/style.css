@@ -353,3 +353,8 @@ img.crest{width:30px;height:auto;filter:drop-shadow(0 2px 4px #0008)}
 @media(max-width:760px){.hero-art{opacity:.38}.hero-in{text-shadow:0 1px 8px #000}.hstat{color:var(--ink)}}
 html{background:var(--bg)}
 body{min-height:100vh;background-repeat:no-repeat;background-attachment:fixed}
+
+.lang{display:flex;border:1px solid #6b5222;border-radius:9px;overflow:hidden;background:#1b121e}
+.lang button{background:none;border:0;padding:6px 10px;min-height:36px;font-size:13px;font-weight:700;color:var(--ink2);cursor:pointer}
+.lang button.on{background:linear-gradient(180deg,#f0c873,#d6a443);color:#1b1407}
+@media(max-width:600px){.lang button{padding:6px 8px}.hdr-act{gap:6px}#adminBtn{padding:6px 9px}}

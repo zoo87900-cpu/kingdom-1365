@@ -30,6 +30,7 @@ const TAGCH = /[ᴬᴮᴰᴱᴳᴴᴵᴶᴷᴸᴹᴺᴼᴾᴿᵀᵁᵂᵃᵇᵈ�
 export const normName = s => String(s || "").replace(TAGCH, "").replace(/[\s\[\]().·_\-]/g, "").toLowerCase();
 export const hue = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.codePointAt(0)) % 360; return h; };
 export const initial = s => (Array.from(String(s || "").replace(TAGCH, "").trim())[0] || "?").toUpperCase();
+export const nm = s => `<bdi class="nt">${esc(s)}</bdi>`;
 export const av = (name, cls = "") => `<span class="av ${cls}" style="--h:${hue(name)}" aria-hidden="true">${esc(initial(name))}</span>`;
 export const KST = { timeZone: "Asia/Seoul" };
 export const fmtKST = (iso, opt = { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }) => {

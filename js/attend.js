@@ -1,5 +1,5 @@
 // 연맹원 입력 화면: 참전 시간 조사, KvK 기록 제출, 오시리스 응답 (로그인 없이 프로필 선택)
-import { S, UI, A, VIEWS, ACTS, KD, $, esc, nf, isNum, toInt, now, av, ic, stamp, fmtKST, activeM, byId, openModal, closeModal, dlgHead, toast, rerender, hashRaw, copyText } from "./core.js";
+import { nm, S, UI, A, VIEWS, ACTS, KD, $, esc, nf, isNum, toInt, now, av, ic, stamp, fmtKST, activeM, byId, openModal, closeModal, dlgHead, toast, rerender, hashRaw, copyText } from "./core.js";
 
 const W = ["일", "월", "화", "수", "목", "금", "토"];
 const kstParts = d => { const k = new Date(d.getTime() + 9 * 3600e3); return { y: k.getUTCFullYear(), mo: k.getUTCMonth() + 1, d: k.getUTCDate(), h: k.getUTCHours(), w: W[k.getUTCDay()] }; };
@@ -12,7 +12,7 @@ function profileGrid(status, act, note) {
   const list = activeM().filter(m => !q || String(m.name).toLowerCase().includes(q) || String(m.gid).includes(q)).sort((a, b) => String(a.name).localeCompare(String(b.name), "ko"));
   return `<div class="bar"><div><h2 class="h2" style="margin:0">내 프로필 선택</h2><p class="sub" style="margin:4px 0 0">닉네임과 ID를 확인하고 본인 프로필을 눌러 주세요.</p></div>
     <label class="search">${ic("search")}<input class="in" id="pq" type="search" value="${esc(UI.pq || "")}" placeholder="닉네임 또는 ID 검색" aria-label="멤버 검색"></label></div>
-  ${list.length ? `<div class="pgrid">${list.map(m => { const [t, done] = status(m); return `<button class="pcard" type="button" data-act="${act}" data-gid="${esc(m.gid)}">${av(m.name, "lg")}<b>${esc(m.name)}</b><small class="num">#${esc(m.gid)}</small><em class="${done ? "done" : ""}">${esc(t)} ${done ? "✓" : "›"}</em></button>`; }).join("")}</div>` : `<div class="card card-b empty">${activeM().length ? "검색 결과가 없어요" : "아직 명단이 없어요. 관리자에게 문의해 주세요."}</div>`}
+  ${list.length ? `<div class="pgrid">${list.map(m => { const [t, done] = status(m); return `<button class="pcard" type="button" data-act="${act}" data-gid="${esc(m.gid)}">${av(m.name, "lg")}<b>${nm(m.name)}</b><small class="num">#${esc(m.gid)}</small><em class="${done ? "done" : ""}">${esc(t)} ${done ? "✓" : "›"}</em></button>`; }).join("")}</div>` : `<div class="card card-b empty">${activeM().length ? "검색 결과가 없어요" : "아직 명단이 없어요. 관리자에게 문의해 주세요."}</div>`}
   <p class="sub" style="text-align:center">${note}</p>`;
 }
 const bindPq = () => { const q = $("#pq"); if (q) q.oninput = () => { UI.pq = q.value; rerender(); }; };
@@ -67,7 +67,7 @@ function ranges(c, slots) {
 }
 function editor(c) {
   const d = UI.ad, m = byId(d.gid) || { name: d.gid }, tot = Object.keys(d.slots).length, dn = Object.values(d.slots).filter(x => x === "d").length;
-  return `<div class="bar"><div style="display:flex;gap:12px;align-items:center">${av(m.name)}<div><b style="font-size:17px">${esc(m.name)}</b><div class="sub num">#${esc(d.gid)}</div></div></div><button class="btn" data-act="attendBack" type="button">프로필 변경</button></div>
+  return `<div class="bar"><div style="display:flex;gap:12px;align-items:center">${av(m.name)}<div><b style="font-size:17px">${nm(m.name)}</b><div class="sub num">#${esc(d.gid)}</div></div></div><button class="btn" data-act="attendBack" type="button">프로필 변경</button></div>
   <div class="modes" role="group" aria-label="입력 방식">
     <button type="button" class="d ${d.mode === "d" ? "on" : ""}" data-act="amode" data-v="d" aria-pressed="${d.mode === "d"}">${ic("hand").replace("<svg", '<svg style="width:18px;height:18px;vertical-align:-3px"')} 직접 플레이</button>
     <button type="button" class="p ${d.mode === "p" ? "on" : ""}" data-act="amode" data-v="p" aria-pressed="${d.mode === "p"}">${ic("user").replace("<svg", '<svg style="width:18px;height:18px;vertical-align:-3px"')} 파일럿</button>
@@ -135,7 +135,7 @@ VIEWS.submit = {
     const top = `<div class="bar"><a class="btn ghost sm" href="#contrib">${ic("chev").replace("<svg", '<svg style="transform:rotate(180deg);width:16px;height:16px"')} KvK 기여도</a></div>`;
     if (!UI.sub) return top + profileGrid(st, "subPick", "로그인 없이 제출해요. 같은 기기와 브라우저에서 내 제출 상태를 볼 수 있어요.");
     const m = byId(UI.sub) || { name: UI.sub }, prev = mine.find(r => r.gid === UI.sub) || {};
-    return `${top}<div class="bar"><div style="display:flex;gap:12px;align-items:center">${av(m.name)}<div><b style="font-size:17px">${esc(m.name)}</b><div class="sub num">#${esc(UI.sub)}</div></div></div><button class="btn" data-act="subBack" type="button">프로필 변경</button></div>
+    return `${top}<div class="bar"><div style="display:flex;gap:12px;align-items:center">${av(m.name)}<div><b style="font-size:17px">${nm(m.name)}</b><div class="sub num">#${esc(UI.sub)}</div></div></div><button class="btn" data-act="subBack" type="button">프로필 변경</button></div>
     <form id="sf" class="card card-b"><div class="fgrid">${FIELDS.map(([k, l, h]) => `<label class="f">${l}<input class="in num" id="s_${k}" inputmode="numeric" placeholder="${esc(h)}" value="${isNum(prev[k]) ? prev[k] : ""}"><span style="font-size:12px">${esc(h)}</span></label>`).join("")}</div>
       <label class="f" style="margin-top:12px">메모 (선택)<input class="in" id="s_note" maxlength="120" value="${esc(prev.note || "")}" placeholder="예: 부캐 포함 아님"></label>
       <p class="note" style="margin:14px 0 0">처치 수·전사·처치 점수는 계정 누적값을 그대로 넣으면 돼요. KvK 첫 기록과 비교해서 이번 KvK 증가분을 자동으로 계산해요.</p>
@@ -166,7 +166,7 @@ VIEWS["osiris-vote"] = {
     if (!o.open) return top + `<div class="card card-b empty">지금 열린 회차가 없어요.</div>`;
     if (!UI.ov) return top + profileGrid(m => same && g.gids?.[m.gid] ? ["응답 완료", true] : ["시간 고르기", false], "ovPick", "로그인 없이 응답해요. 수정할 때도 같은 기기와 브라우저를 사용해 주세요.");
     const m = byId(UI.ov.gid) || { name: UI.ov.gid };
-    return `${top}<div class="bar"><div style="display:flex;gap:12px;align-items:center">${av(m.name)}<div><b style="font-size:17px">${esc(m.name)}</b><div class="sub num">#${esc(UI.ov.gid)}</div></div></div><button class="btn" data-act="ovBack" type="button">프로필 변경</button></div>
+    return `${top}<div class="bar"><div style="display:flex;gap:12px;align-items:center">${av(m.name)}<div><b style="font-size:17px">${nm(m.name)}</b><div class="sub num">#${esc(UI.ov.gid)}</div></div></div><button class="btn" data-act="ovBack" type="button">프로필 변경</button></div>
     <section class="card card-b">${(o.candidates || []).map((c, i) => `<label class="check" style="border-top:1px solid var(--line);padding:10px 0;font-size:16px"><input type="checkbox" class="ovc" value="${i}" ${UI.ov.picks.includes(i) ? "checked" : ""}> ${esc(fmtKST(c, { month: "numeric", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false }))} (KST)</label>`).join("") || `<p class="sub">후보 시간이 없어요.</p>`}</section>
     <div class="sticky-sub"><span class="sub">개인별 응답은 공개되지 않아요.</span><button class="btn gold" id="ovSubmit" type="button">응답 제출</button></div>`;
   },

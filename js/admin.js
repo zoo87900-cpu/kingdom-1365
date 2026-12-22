@@ -1,5 +1,5 @@
 // 관리 화면: 시즌 설정, 데이터 가져오기, 농장 가져오기, KvK 기준, 제출 승인, 참전 조사 설정, 백업, 예시 데이터
-import { S, UI, A, VIEWS, ACTS, KD, $, esc, nf, sn, isNum, toInt, now, uidGen, av, ic, stamp, settings, mlist, byId, sum,
+import { nm, S, UI, A, VIEWS, ACTS, KD, $, esc, nf, sn, isNum, toInt, now, uidGen, av, ic, stamp, settings, mlist, byId, sum,
   openModal, closeModal, dlgHead, confirmDlg, toast, rerender, applyAttend, applyOsiris, ROLES } from "./core.js";
 import { autoLinkFarm } from "./views.js";
 
@@ -48,10 +48,10 @@ VIEWS.admin = {
     const fmtR = r => ["power", "kp", "t5", "t4", "dead", "merit"].filter(k => isNum(r[k])).map(k => `${{ power: "전투력", kp: "KP", t5: "T5", t4: "T4", dead: "전사", merit: "공훈" }[k]} ${nf(r[k])}`).join(" · ");
     return `<nav class="chips" aria-label="관리 메뉴">${[["a-rep", "제출 검토"], ["a-imp", "데이터 가져오기"], ["a-farm", "농장 가져오기"], ["a-base", "KvK 기준"], ["a-att", "참전 시간 조사"], ["a-set", "시즌 설정"], ["a-bak", "백업"], ["a-sample", "예시 데이터"]].map(([i, l]) => `<a class="btn sm" href="#${i}" data-act="jump" data-id="${i}">${l}</a>`).join("")}</nav>
     ${sec("a-rep", `기록 제출 검토 <span class="cnt-g">${pend.length}건</span>`, "upload", pend.length ? pend.map(r => { const m = byId(r.gid) || { name: r.gid };
-      return `<div class="entry"><div class="entry-h" style="flex-wrap:wrap"><div style="display:flex;gap:10px;align-items:center">${av(m.name, "sm")}<div><b>${esc(m.name)}</b> <span class="sub num">#${esc(r.gid)}</span><div class="sub num">${esc(fmtR(r))}</div>${r.note ? `<div class="sub">메모: ${esc(r.note)}</div>` : ""}<div class="sub">${stamp(r.at)}</div></div></div>
+      return `<div class="entry"><div class="entry-h" style="flex-wrap:wrap"><div style="display:flex;gap:10px;align-items:center">${av(m.name, "sm")}<div><b>${nm(m.name)}</b> <span class="sub num">#${esc(r.gid)}</span><div class="sub num">${esc(fmtR(r))}</div>${r.note ? `<div class="sub">메모: ${esc(r.note)}</div>` : ""}<div class="sub">${stamp(r.at)}</div></div></div>
         <div style="display:flex;gap:6px"><button class="btn sm danger" data-act="repNo" data-id="${esc(r.uid + "_" + r.gid)}" type="button">반려</button><button class="btn sm gold" data-act="repOk" data-id="${esc(r.uid + "_" + r.gid)}" type="button">승인</button></div></div></div>`; }).join("") : `<p class="sub" style="margin:0">검토할 제출이 없어요. 연맹원에게 <b>KvK 기여도 → 내 기록 제출하기</b> 링크를 알려 주세요: <button class="btn sm" data-act="copyLinkTo" data-v="submit" type="button">${ic("link").replace("<svg", '<svg style="width:14px;height:14px"')} 제출 링크 복사</button></p>`)}
     ${sec("a-imp", "데이터 가져오기 (전투력 · KP · 처치 · 공훈)", "upload", `<p class="sub" style="margin-top:0">ProKingdoms·엑셀·구글 시트에서 표를 복사해 붙여넣으세요. 첫 줄이 제목이면 열을 자동으로 알아봐요 (ID, 닉네임, 전투력, KP, KP 증가, T4, T5, 전사, 공훈, 교환비). 제목이 없으면 <b>ID · 닉네임 · 전투력 · KP</b> 순서로 읽어요.</p>
-      <textarea class="in" id="impTxt" placeholder="ID&#9;닉네임&#9;전투력&#9;KP&#10;31677102&#9;청월&#9;95605752&#9;14892944955"></textarea>
+      <textarea class="in" id="impTxt" placeholder="ID&#9;닉네임&#9;전투력&#9;KP&#10;31677102&#9;Nova&#9;95605752&#9;14892944955"></textarea>
       <div style="display:flex;flex-wrap:wrap;gap:4px 18px;margin:10px 0"><label class="check"><input type="checkbox" id="impNew" ${mlist().length ? "" : "checked"}> 명단에 없는 ID는 새 멤버로 추가</label><label class="check"><input type="checkbox" id="impStamp" checked> 명단 갱신 시각을 지금으로</label></div>
       <div id="impPrev"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="impPreview" type="button">미리 보기</button><button class="btn gold" data-act="impApply" type="button">적용</button></div>`)}
     ${sec("a-farm", "농장 가져오기", "wheat", `<p class="sub" style="margin-top:0">농장 ID · 닉네임 · 전투력 (· 메인 ID) 순서, 또는 제목 줄을 넣어 붙여넣으세요. 메인 ID가 없으면 닉네임이 비슷한 멤버에 자동으로 연결해요. 전투력 ${sn(st.farmMin)} 미만은 건너뛰어요.</p>
@@ -115,7 +115,7 @@ function buildImport() {
 }
 ACTS.impPreview = () => {
   const r = buildImport(), lab = { gid: "ID", name: "닉네임", power: "전투력", kp: "KP", gain: "KP 증가", t4: "T4", t5: "T5", dead: "전사", merit: "공훈", exchange: "교환비", main: "메인" };
-  $("#impPrev").innerHTML = `<div class="note" style="margin-bottom:10px">읽은 열: <b>${r.cols.map(c => lab[c] || c).join(" · ") || "없음"}</b>${r.header ? "" : " (제목 줄 없음)"}<br>갱신 ${r.upd.length}명 · 새로 추가 ${r.add.length}명 · 건너뜀 ${r.skip + r.notIn}줄${r.notIn ? ` (명단에 없는 ID ${r.notIn}개 — 넣으려면 "새 멤버로 추가"를 켜 주세요)` : ""}${r.add.length ? `<br>새 멤버: ${r.add.slice(0, 8).map(d => esc(d.name)).join(", ")}${r.add.length > 8 ? " …" : ""}` : ""}</div>`;
+  $("#impPrev").innerHTML = `<div class="note" style="margin-bottom:10px">읽은 열: <b>${r.cols.map(c => lab[c] || c).join(" · ") || "없음"}</b>${r.header ? "" : " (제목 줄 없음)"}<br>갱신 ${r.upd.length}명 · 새로 추가 ${r.add.length}명 · 건너뜀 ${r.skip + r.notIn}줄${r.notIn ? ` (명단에 없는 ID ${r.notIn}개 — 넣으려면 "새 멤버로 추가"를 켜 주세요)` : ""}${r.add.length ? `<br>새 멤버: ${r.add.slice(0, 8).map(d => nm(d.name)).join(", ")}${r.add.length > 8 ? " …" : ""}` : ""}</div>`;
 };
 ACTS.impApply = async () => {
   const r = buildImport(); if (!r.upd.length && !r.add.length) return toast("넣을 줄이 없어요. 미리 보기로 확인해 주세요.");
