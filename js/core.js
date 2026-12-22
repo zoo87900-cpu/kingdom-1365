@@ -2,7 +2,7 @@
 export const CFG = Object.assign({ kingdom: "1365", firebase: null, adminEmail: "" }, window.KD_CONFIG || {});
 export const KD = String(CFG.kingdom);
 
-export const S = { members: {}, farms: {}, flags: {}, reports: {}, attendResp: {}, osirisVotes: {}, meta: {}, ready: false };
+export const S = { members: {}, farms: {}, flags: {}, reports: {}, attendResp: {}, osirisVotes: {}, prepResp: {}, meta: {}, ready: false };
 export const UI = { tab: "active", q: "", role: "", sort: "gain", dir: -1, flag: null, node: "D1", side: "our",
   combatQ: "", combatUnit: "", combatRole: "", farmQ: "", farmMain: "", farmStay: "", farmPass: "", farmMatch: "",
   cSort: "merit", cDir: -1, cKind: "" };
@@ -111,12 +111,13 @@ export function applyOsiris(agg, vote, sign) {
   for (const i of vote.picks || []) agg.picks[i] = Math.max(0, (agg.picks[i] || 0) + sign);
   agg.at = now();
 }
+export function applyPrep(agg, resp) { agg.gids = agg.gids || {}; agg.gids[resp.gid] = true; agg.n = Object.keys(agg.gids).length; agg.at = now(); }
 const clean = o => JSON.parse(JSON.stringify(o));
 
 // ---------- 로컬 미리보기 저장소 ----------
 function makeLocal() {
   const KEY = "kd" + KD + "-local";
-  const blank = () => ({ members: {}, farms: {}, flags: {}, reports: {}, attendResp: {}, osirisVotes: {}, meta: {} });
+  const blank = () => ({ members: {}, farms: {}, flags: {}, reports: {}, attendResp: {}, osirisVotes: {}, prepResp: {}, meta: {} });
   let db; try { db = JSON.parse(localStorage.getItem(KEY)); } catch { }
   db = db || blank();
   let myUid; try { myUid = localStorage.getItem(KEY + "-uid"); } catch { }
@@ -147,6 +148,11 @@ function makeLocal() {
       applyOsiris(agg, db.osirisVotes[myUid], -1); applyOsiris(agg, vote, 1);
       db.osirisVotes[myUid] = clean(vote); db.meta.osirisAgg = agg; sync();
     },
+    async submitPrep(resp) {
+      const cur = db.meta.prepCfg?.sid || "default", agg = clean(db.meta.prepAgg || {});
+      if (agg.sid !== cur) { Object.keys(agg).forEach(k => delete agg[k]); agg.sid = cur; }
+      applyPrep(agg, resp); db.prepResp = db.prepResp || {}; db.prepResp[myUid + "_" + resp.gid] = clean({ ...resp, uid: myUid }); db.meta.prepAgg = agg; sync();
+    },
     async login() { A.admin = true; cb(); },
     async logout() { A.admin = false; cb(); },
     async wipe() { db = blank(); sync(); },
@@ -166,9 +172,10 @@ async function makeFirebase() {
   }, e => console.warn(col, e));
   const watchMine = (col, user) => fs.onSnapshot(fs.doc(db, col, user.uid), d => { S[col] = d.exists() ? { [user.uid]: d.data() } : {}; cb(); }, e => console.warn(col, e));
   function watchPrivate(user) {
-    priv.forEach(u => u()); priv = []; S.reports = {}; S.attendResp = {}; S.osirisVotes = {};
-    if (A.admin) priv.push(watchCol("reports"), watchCol("attendResp"), watchCol("osirisVotes"));
+    priv.forEach(u => u()); priv = []; S.reports = {}; S.attendResp = {}; S.osirisVotes = {}; S.prepResp = {};
+    if (A.admin) priv.push(watchCol("reports"), watchCol("attendResp"), watchCol("osirisVotes"), watchCol("prepResp"));
     else priv.push(
+      fs.onSnapshot(fs.query(fs.collection(db, "prepResp"), fs.where("uid", "==", user.uid)), snap => { const o = {}; snap.forEach(d => o[d.id] = d.data()); S.prepResp = o; cb(); }, e => console.warn("prepResp", e)),
       fs.onSnapshot(fs.query(fs.collection(db, "reports"), fs.where("uid", "==", user.uid)), snap => { const o = {}; snap.forEach(d => o[d.id] = d.data()); S.reports = o; cb(); }, e => console.warn("reports", e)),
       watchMine("attendResp", user), watchMine("osirisVotes", user));
   }
@@ -210,6 +217,17 @@ async function makeFirebase() {
     },
     submitAttend: resp => aggTx("attendResp", "attendAgg", "sid", "attendCfg", resp, applyAttend),
     submitOsiris: vote => aggTx("osirisVotes", "osirisAgg", "rid", "osiris", vote, applyOsiris),
+    async submitPrep(resp) {
+      const u = auth.currentUser.uid;
+      await fs.runTransaction(db, async tx => {
+        const aRef = fs.doc(db, "meta", "prepAgg"), cRef = fs.doc(db, "meta", "prepCfg");
+        const [a, c] = await Promise.all([tx.get(aRef), tx.get(cRef)]);
+        const cur = (c.exists() && c.data().sid) || "default";
+        let agg = a.exists() ? a.data() : {}; if (agg.sid !== cur) agg = { sid: cur };
+        applyPrep(agg, resp);
+        tx.set(fs.doc(db, "prepResp", u + "_" + resp.gid), clean({ ...resp, uid: u })); tx.set(aRef, clean(agg));
+      });
+    },
     async login(pw) { await au.signInWithEmailAndPassword(auth, CFG.adminEmail, pw); },
     async logout() { await au.signOut(auth); },
     dump() { return clean({ members: S.members, farms: S.farms, flags: S.flags, meta: S.meta }); },
@@ -241,7 +259,7 @@ export async function copyText(t, msg = "복사했어요") {
 
 // ---------- 화면 ----------
 const NAV = [["roster", "멤버 명단"], ["roles", "역할 배정"], ["war", "전쟁 준비"], ["flags", "깃발조"], ["combat", "공수성"], ["swarm", "스웜조"], ["farms", "농장 관리"], ["osiris", "오시리스"], ["contrib", "KvK 기여도"]];
-const ALIAS = { exchange: "roster", kp: "roster", "attend-chart": "attend", apply: "attend" };
+const ALIAS = { exchange: "roster", kp: "roster", "attend-chart": "attend", apply: "attend", "prep-list": "prep" };
 export const route = () => { const h = (location.hash || "#roster").slice(1).split("?")[0]; return ALIAS[h] || (VIEWS[h] || h === "admin" ? h : "roster"); };
 export const hashRaw = () => (location.hash || "").slice(1);
 

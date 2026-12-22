@@ -47,7 +47,7 @@ VIEWS.admin = {
     const st = settings(), pend = Object.values(S.reports).filter(r => r.status === "pending").sort((a, b) => String(a.at).localeCompare(String(b.at)));
     const ac = S.meta.attendCfg, start = ac ? kstInput(ac.start) : (() => { const d = new Date(Date.now() + 9 * 3600e3); const day = d.getUTCDay(); d.setUTCDate(d.getUTCDate() + ((6 - day + 7) % 7 || 7)); d.setUTCHours(6, 0, 0, 0); return d.toISOString().slice(0, 13); })();
     const fmtR = r => ["power", "kp", "t5", "t4", "dead", "merit"].filter(k => isNum(r[k])).map(k => `${{ power: "전투력", kp: "KP", t5: "T5", t4: "T4", dead: "전사", merit: "공훈" }[k]} ${nf(r[k])}`).join(" · ");
-    return `<nav class="chips" aria-label="관리 메뉴">${[["a-rep", "제출 검토"], ["a-imp", "데이터 가져오기"], ["a-farm", "농장 가져오기"], ["a-base", "KvK 기준"], ["a-att", "참전 시간 조사"], ["a-set", "시즌 설정"], ["a-bak", "백업"], ["a-sample", "예시 데이터"]].map(([i, l]) => `<a class="btn sm" href="#${i}" data-act="jump" data-id="${i}">${l}</a>`).join("")}</nav>
+    return `<nav class="chips" aria-label="관리 메뉴">${[["a-rep", "제출 검토"], ["a-imp", "데이터 가져오기"], ["a-farm", "농장 가져오기"], ["a-base", "KvK 기준"], ["a-att", "참전 시간 조사"], ["a-prep", "KvK 사전 조사"], ["a-set", "시즌 설정"], ["a-bak", "백업"], ["a-sample", "예시 데이터"]].map(([i, l]) => `<a class="btn sm" href="#${i}" data-act="jump" data-id="${i}">${l}</a>`).join("")}</nav>
     ${sec("a-rep", `기록 제출 검토 <span class="cnt-g">${pend.length}건</span>`, "upload", pend.length ? pend.map(r => { const m = byId(r.gid) || { name: r.gid };
       return `<div class="entry"><div class="entry-h" style="flex-wrap:wrap"><div style="display:flex;gap:10px;align-items:center">${av(m.name, "sm")}<div><b>${nm(m.name)}</b> <span class="sub num">#${esc(r.gid)}</span><div class="sub num">${esc(fmtR(r))}</div>${r.note ? `<div class="sub">메모: ${esc(r.note)}</div>` : ""}<div class="sub">${stamp(r.at)}</div></div></div>
         <div style="display:flex;gap:6px"><button class="btn sm danger" data-act="repNo" data-id="${esc(r.uid + "_" + r.gid)}" type="button">반려</button><button class="btn sm gold" data-act="repOk" data-id="${esc(r.uid + "_" + r.gid)}" type="button">승인</button></div></div></div>`; }).join("") : `<p class="sub" style="margin:0">검토할 제출이 없어요. 연맹원에게 <b>KvK 기여도 → 내 기록 제출하기</b> 링크를 알려 주세요: <button class="btn sm" data-act="copyLinkTo" data-v="submit" type="button">${ic("link").replace("<svg", '<svg style="width:14px;height:14px"')} 제출 링크 복사</button></p>`)}
@@ -65,6 +65,12 @@ VIEWS.admin = {
       <label class="f">시작 (한국시간, 정시)<input class="in" id="at_s" type="datetime-local" step="3600" value="${esc(start)}:00"></label><label class="f">기간<select class="in" id="at_d">${[1, 2, 3].map(n => `<option value="${n}" ${(ac?.days || 2) === n ? "selected" : ""}>${n}일 (${n * 24}시간)</option>`).join("")}</select></label></div>
       <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn gold" data-act="attNew" type="button">새 조사 시작</button>${ac ? `<button class="btn" data-act="attSave" type="button">제목·대상만 저장</button><button class="btn" data-act="attToggle" type="button">${ac.open === false ? "다시 열기" : "응답 마감"}</button>` : ""}</div>
       <p class="sub">새 조사를 시작하면 이전 응답은 집계에서 빠져요. 시작 시각·기간을 바꾸려면 새 조사로 시작해 주세요.</p>`)}
+    ${(() => { const pc = S.meta.prepCfg || {}, pn = (S.meta.prepAgg?.sid || "default") === (pc.sid || "default") ? S.meta.prepAgg?.n || 0 : 0;
+      return sec("a-prep", "KvK 사전 조사 (자원·가속)", "wheat", `<p class="note" style="margin-top:0"><b>${esc(pc.title || "KvK 사전 조사")}</b> · ${pc.open === false ? "마감됨" : "응답 받는 중"} · 응답 ${pn}명
+        <button class="btn sm" data-act="copyLinkTo" data-v="prep" type="button">${ic("link").replace("<svg", '<svg style="width:14px;height:14px"')} 조사 링크 복사</button> <a class="btn sm" href="#prep-list">전체 현황 보기</a></p>
+      <label class="f">제목<input class="in" id="pr_t" value="${esc(pc.title || "KvK 사전 조사")}"></label>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn" data-act="prepSave" type="button">제목 저장</button><button class="btn" data-act="prepToggle" type="button">${pc.open === false ? "다시 열기" : "응답 마감"}</button><button class="btn gold" data-act="prepNew" type="button">새 조사 시작</button></div>
+      <p class="sub">개인별 숫자는 관리자만 볼 수 있고, 연맹원에게는 응답 인원만 보여요. 새 조사를 시작하면 이전 응답은 현황에서 빠져요 (지워지지는 않아요).</p>`); })()}
     ${sec("a-set", "시즌 설정", "gear", `<div class="fgrid"><label class="f">KvK 이름<input class="in" id="st_k" value="${esc(st.kvkName)}" placeholder="예: 2026 겨울 KvK"></label><label class="f">1인 공훈 목표<input class="in num" id="st_g" inputmode="numeric" value="${st.goalMerit || ""}"></label>
       <label class="f">스웜 대상 최소 전투력<input class="in num" id="st_sw" inputmode="numeric" value="${st.swarmMin || ""}"></label><label class="f">농장 최소 전투력<input class="in num" id="st_fm" inputmode="numeric" value="${st.farmMin || ""}"></label>
       <label class="f">데이터 출처 이름<input class="in" id="st_src" value="${esc(st.source)}" placeholder="ProKingdoms"></label><label class="f">출처 링크 (https://)<input class="in" id="st_url" value="${esc(st.sourceUrl)}" placeholder="https://prokingdoms.com/..."></label></div>
@@ -176,6 +182,12 @@ ACTS.attNew = async () => {
   const sid = uidGen();
   await A.store.batch([["meta", "attendCfg", { sid, title: $("#at_t").value.trim() || "참전 시간 조사", target: $("#at_g").value.trim() || "전원 대상", start: s, days: Number($("#at_d").value), open: true, createdAt: now() }, false], ["meta", "attendAgg", { sid, n: 0, cannot: 0, gids: {}, slots: {} }, false]]);
   toast("새 조사를 시작했어요. 조사 링크를 연맹원에게 보내 주세요.");
+};
+ACTS.prepSave = async () => { await A.store.setMeta("prepCfg", { title: $("#pr_t").value.trim() || "KvK 사전 조사" }); toast("저장했어요"); };
+ACTS.prepToggle = async () => { const c = S.meta.prepCfg || {}; await A.store.setMeta("prepCfg", { open: c.open === false }); toast(c.open === false ? "다시 열었어요" : "마감했어요"); };
+ACTS.prepNew = async () => {
+  if (!(await confirmDlg("새 사전 조사를 시작할까요?\n지금까지 받은 응답은 현황에서 빠져요.", "새로 시작"))) return;
+  await A.store.setMeta("prepCfg", { sid: uidGen(), title: $("#pr_t").value.trim() || "KvK 사전 조사", open: true, startedAt: now() }); toast("새 조사를 시작했어요");
 };
 ACTS.attSave = async () => { await A.store.setMeta("attendCfg", { title: $("#at_t").value.trim(), target: $("#at_g").value.trim() }); toast("저장했어요"); };
 ACTS.attToggle = async () => { const c = S.meta.attendCfg; await A.store.setMeta("attendCfg", { open: c.open === false }); toast(c.open === false ? "다시 열었어요" : "마감했어요"); };

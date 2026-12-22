@@ -20,6 +20,9 @@ const RULES = [
   [/^(\d+)개를 연결했어요$/, "Linked $1 farms"],
   [/^백업\((.*)\)으로 명단 (\d+)명, 농장 (\d+)개를 되돌릴까요\?\n같은 ID는 백업 값으로 덮어써요\.$/s, "Restore $2 members and $3 farms from the backup ($1)?\nExisting IDs will be overwritten."],
   [/^(.+)\(보류\)$/, "$1(on hold)"],
+  [/^숫자를 읽지 못했어요: (.*)$/s, "Couldn't read: $1"],
+  [/^마지막 제출 (.*)$/, "Last submitted $1"],
+  [/^예: ([\d.,]+[KMB]?)$/, "e.g. $1"],
 ];
 // 문장 안 어디서든 바꾸는 패턴 (사전보다 먼저)
 const INLINE = [
@@ -39,6 +42,7 @@ const INLINE = [
   [/총 (\d+)시간/g, "Total $1h"],
   [/(\d+)\/(\d+)명/g, "$1/$2"],
   [/(\d+)일차/g, "Day $1"],
+  [/(\d[\d.,]*)일(?=$|\s)/g, "$1d"],
   [/(\d+)번 깃발/g, "Flag $1"],
   [/(\d{1,2})시(?!간)/g, "$1:00"],
   [/(\d[\d,]*)\s?시간/g, "$1h"],
@@ -178,6 +182,24 @@ const DICT = {
   "제출 링크 복사": "Copy submit link", "데이터 가져오기 (전투력 · KP · 처치 · 공훈)": "Import data (power · KP · kills · merit)",
   "ProKingdoms·엑셀·구글 시트에서 표를 복사해 붙여넣으세요. 첫 줄이 제목이면 열을 자동으로 알아봐요 (ID, 닉네임, 전투력, KP, KP 증가, T4, T5, 전사, 공훈, 교환비). 제목이 없으면": "Copy a table from ProKingdoms, Excel or Google Sheets and paste it. If the first row is a header, columns are detected automatically (ID, name, power, KP, KP gain, T4, T5, dead, merit, trade ratio). Without a header it reads",
   "ID · 닉네임 · 전투력 · KP": "ID · name · power · KP", "순서로 읽어요.": "in that order.", "명단에 없는 ID는 새 멤버로 추가": "Add missing IDs as new members", "명단 갱신 시각을 지금으로": "Set roster update time to now",
+  "KvK 사전 조사 (자원·가속)": "KvK pre-survey (resources · speedups)", "KvK 사전 조사": "KvK Pre-survey",
+  "KvK 시작 전에 자원과 가속 보유량을 알려 주세요.": "Before KvK starts, tell us your resources and speedups.",
+  "닉네임과 ID를 확인하고 본인 프로필을 눌러 주세요. 부캐·농장도 각각 입력할 수 있어요.": "Check the name and ID, then tap your profile. Alts and farms can be entered separately.",
+  "보유량 입력 ›": "Enter amounts ›",
+  "로그인 없이 입력해요. 수정할 때도 같은 기기와 브라우저를 사용해 주세요. 입력한 숫자는 관리자만 볼 수 있어요.": "No login needed. Use the same device and browser to edit later. Only admins can see your numbers.",
+  "자원 보유량": "Resources", "가속 보유량": "Speedups",
+  "가방(아이템) 속 자원 + 도시에 있는 자원을 합친 값이에요. 1.2B, 350M, 35억 2000만처럼 써도 돼요.": "Resource items in your bag plus resources in your city. You can type 1.2B, 350M and so on.",
+  "아이템 → 가속에 보이는 합계를 일 단위로 넣어 주세요. 소수로 써도 되고, 일·시간으로 써도 돼요.": "Enter the totals from Items → Speedups, in days. Decimals (152.5) or days and hours (152d 4h) both work.",
+  "옥수수 (식량)": "Corn (food)", 
+  "일반 가속 (일)": "Universal (days)", "건설 가속 (일)": "Building (days)", "연구 가속 (일)": "Research (days)", "훈련 가속 (일)": "Training (days)", "치료 가속 (일)": "Healing (days)",
+  "예: 금 상자 미개봉 포함": "e.g. includes unopened gold chests", "입력한 숫자는 관리자만 볼 수 있어요.": "Only admins can see your numbers.",
+  "조사가 마감됐어요.": "This survey is closed.", "입력하기": "Enter", "전체 현황 (관리자)": "All responses (admin)",
+  "옥수수 (식량) 합계": "Corn total", "목재 합계": "Wood total", "석재 합계": "Stone total", "금 합계": "Gold total", "일반 가속 합계": "Universal speedups total",
+  "개인별 보유 현황": "Holdings by member", "자원 합계": "Resources total", 
+  "아직 응답이 없어요.": "No responses yet.", "미응답": "Not answered", "모두 응답했어요.": "Everyone has answered.",
+  "제출했어요. 고마워요!": "Submitted. Thank you!", "조사 링크를 복사했어요": "Survey link copied", "전체 현황 보기": "View all responses", "제목 저장": "Save title",
+  "개인별 숫자는 관리자만 볼 수 있고, 연맹원에게는 응답 인원만 보여요. 새 조사를 시작하면 이전 응답은 현황에서 빠져요 (지워지지는 않아요).": "Only admins see individual numbers; members only see how many have answered. Starting a new survey removes earlier answers from the results (they are not deleted).",
+  "새 사전 조사를 시작할까요?\n지금까지 받은 응답은 현황에서 빠져요.": "Start a new pre-survey?\nAnswers so far will be removed from the results.", "새로 시작": "Start new", "새 조사를 시작했어요": "New survey started",
   "미리 보기": "Preview", "적용": "Apply", "파일 불러오기": "Load file", "SH2 명단 불러오기 (12/22)": "Load SH2 roster (12/22)", "SH2 연맹원 155명 넣기 (12/22 기준)": "Add 155 SH2 members (as of 12/22)", "명단 파일을 불러오지 못했어요. 새로고침 후 다시 해 주세요.": "Couldn't load the roster file. Refresh and try again.", "직책(R4·R5→임원)": "Rank (R4·R5→Officer)", "읽은 열:": "Columns read:", "제목 줄 없음": "no header row", "새로 추가": "New", "건너뜀": "Skipped", "새 멤버:": "New members:", "없음": "none",
   "KP 증가": "KP gain", "넣을 줄이 없어요. 미리 보기로 확인해 주세요.": "Nothing to import. Check with Preview.", "적용했어요": "Applied",
   "농장 ID · 닉네임 · 전투력 (· 메인 ID) 순서, 또는 제목 줄을 넣어 붙여넣으세요. 메인 ID가 없으면 닉네임이 비슷한 멤버에 자동으로 연결해요.": "Paste farm ID · name · power (· main ID), or include a header row. Without a main ID, farms are linked to members with similar names.",
@@ -217,7 +239,7 @@ const DICT = {
   "전장": "battlefield", "배치도": "map", "검색": "search", "멤버 검색": "Search members", "예: 12월 4주차 오시리스": "e.g. Osiris, week 4 of December", "선택 안 함": "None", "KvK 공훈": "KvK merit", "KvK 시즌": "KvK season",
 };
 const PHRASES = Object.entries(DICT).sort((a, b) => b[0].length - a[0].length);
-const SINGLE = { "명": "", "개": "", "건": "", "부대": "troops", "시": "h", "일": "", "확인": "Confirm" };
+const SINGLE = { "명": "", "개": "", "건": "", "부대": "troops", "시": "h", "일": "", "확인": "Confirm", "옥수수": "Corn", "목재": "Wood", "석재": "Stone", "금": "Gold", "보석": "Gems", "일반": "Universal", "건설": "Building", "연구": "Research", "훈련": "Training", "치료": "Healing", "제출": "Submitted", "합계": "Total" };
 const HANGUL = /[가-힣]/;
 
 export function tr(s) {

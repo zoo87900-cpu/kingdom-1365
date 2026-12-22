@@ -158,7 +158,7 @@ VIEWS.war = {
     const chip = (m, g) => `<button class="mchip${A.admin ? "" : " static"}" type="button" ${A.admin ? `data-act="warSet" data-gid="${esc(m.gid)}"` : "tabindex=\"-1\""}>${av(m.name, "sm")}<span><b>${nm(m.name)}</b><small class="num">${g === "tp" ? (withFarms(m.gid) ? `농장 ${withFarms(m.gid)}개 동행` : "단독 이동") : sn(m.power)}</small></span></button>`;
     const un = a.filter(m => !m.war);
     return `<nav class="qlinks" aria-label="바로가기">
-      <a href="#attend">${ic("clock")} 참전 시간 조사</a><a href="#attend-chart">${ic("chart")} 시간별 인원 보기</a>
+      <a href="#prep">${ic("wheat")} KvK 사전 조사 (자원·가속)</a><a href="#attend">${ic("clock")} 참전 시간 조사</a><a href="#attend-chart">${ic("chart")} 시간별 인원 보기</a>
       <a href="#kp">${ic("swords")} 증가 KP 순위</a><a href="#exchange">교환비 순위 ${ic("chev")}</a></nav>
     <h2 class="h2">요새 드롭</h2>
     <div class="grid2">${GROUPS.map(([k, l, i, c, d]) => { const list = a.filter(m => m.war === k); return `<article class="card gcard">

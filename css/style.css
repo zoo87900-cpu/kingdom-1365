@@ -360,3 +360,12 @@ body{min-height:100vh;background-repeat:no-repeat;background-attachment:fixed}
 @media(max-width:600px){.lang button{padding:6px 8px}.hdr-act{gap:6px}#adminBtn{padding:6px 9px}}
 .lang button{white-space:nowrap}
 @media(max-width:440px){.brand{font-size:15px;gap:6px}.brand .crest{width:26px;height:auto}.brand .tag-jst{display:none}.lang button{padding:5px 7px;font-size:12px;min-height:32px}#adminBtn{font-size:12px;padding:5px 8px;white-space:nowrap}}
+/* KvK 사전 조사 표 */
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.ptable{width:100%;border-collapse:collapse;font-size:14px;min-width:980px}
+.ptable th,.ptable td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.ptable th:first-child,.ptable td:first-child{text-align:left;position:sticky;left:0;background:var(--panel);z-index:1}
+.ptable thead th{color:var(--ink2);font-weight:600}
+.ptable th button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0}
+.ptable th button.on{color:var(--gold)}
+.ptable tfoot td{border-bottom:0;border-top:1px solid var(--line2)}
