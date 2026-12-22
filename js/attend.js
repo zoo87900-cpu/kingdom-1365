@@ -1,5 +1,5 @@
 // 연맹원 입력 화면: 참전 시간 조사, KvK 기록 제출, 오시리스 응답 (로그인 없이 프로필 선택)
-import { nm, S, UI, A, VIEWS, ACTS, KD, $, esc, nf, isNum, toInt, now, av, ic, stamp, fmtKST, activeM, byId, openModal, closeModal, dlgHead, toast, rerender, hashRaw, copyText } from "./core.js";
+import { qText, qAttr, qEmpty, bindSearch, nm, S, UI, A, VIEWS, ACTS, KD, $, esc, nf, isNum, toInt, now, av, ic, stamp, fmtKST, activeM, byId, openModal, closeModal, dlgHead, toast, rerender, hashRaw, copyText } from "./core.js";
 
 const W = ["일", "월", "화", "수", "목", "금", "토"];
 const kstParts = d => { const k = new Date(d.getTime() + 9 * 3600e3); return { y: k.getUTCFullYear(), mo: k.getUTCMonth() + 1, d: k.getUTCDate(), h: k.getUTCHours(), w: W[k.getUTCDay()] }; };
@@ -9,13 +9,13 @@ const hh = n => String(n).padStart(2, "0");
 // ---------- 프로필 선택 ----------
 function profileGrid(status, act, note) {
   const q = (UI.pq || "").toLowerCase();
-  const list = activeM().filter(m => !q || String(m.name).toLowerCase().includes(q) || String(m.gid).includes(q)).sort((a, b) => String(a.name).localeCompare(String(b.name), "ko"));
+  const list = activeM().sort((a, b) => String(a.name).localeCompare(String(b.name), "ko")), qt = m => qText(m.name, m.gid);
   return `<div class="bar"><div><h2 class="h2" style="margin:0">내 프로필 선택</h2><p class="sub" style="margin:4px 0 0">닉네임과 ID를 확인하고 본인 프로필을 눌러 주세요.</p></div>
     <label class="search">${ic("search")}<input class="in" id="pq" type="search" value="${esc(UI.pq || "")}" placeholder="닉네임 또는 ID 검색" aria-label="멤버 검색"></label></div>
-  ${list.length ? `<div class="pgrid">${list.map(m => { const [t, done] = status(m); return `<button class="pcard" type="button" data-act="${act}" data-gid="${esc(m.gid)}">${av(m.name, "lg")}<b>${nm(m.name)}</b><small class="num">#${esc(m.gid)}</small><em class="${done ? "done" : ""}">${esc(t)} ${done ? "✓" : "›"}</em></button>`; }).join("")}</div>` : `<div class="card card-b empty">${activeM().length ? "검색 결과가 없어요" : "아직 명단이 없어요. 관리자에게 문의해 주세요."}</div>`}
+  ${list.length ? `<div class="pgrid">${list.map(m => { const [t, done] = status(m); return `<button class="pcard" type="button" ${qAttr(qt(m), q)} data-act="${act}" data-gid="${esc(m.gid)}">${av(m.name, "lg")}<b>${nm(m.name)}</b><small class="num">#${esc(m.gid)}</small><em class="${done ? "done" : ""}">${esc(t)} ${done ? "✓" : "›"}</em></button>`; }).join("")}</div>${qEmpty(q, list.map(qt), "검색 결과가 없어요", "card card-b empty")}` : `<div class="card card-b empty">아직 명단이 없어요. 관리자에게 문의해 주세요.</div>`}
   <p class="sub" style="text-align:center">${note}</p>`;
 }
-const bindPq = () => { const q = $("#pq"); if (q) q.oninput = () => { UI.pq = q.value; rerender(); }; };
+const bindPq = () => bindSearch("pq", "pq");
 const ring = (n, total) => { const p = total ? Math.min(1, n / total) : 0, c = 2 * Math.PI * 29;
   return `<div class="resp"><div class="t">응답 현황<b class="num">${n} <small style="font-size:14px;color:var(--ink2)">/ ${total}명</small></b></div><div class="ring"><svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="29" fill="none" stroke="#23324b" stroke-width="7"/><circle cx="35" cy="35" r="29" fill="none" stroke="var(--mint)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c * p} ${c}"/></svg><b>${Math.round(p * 100)}%</b></div></div>`; };
 

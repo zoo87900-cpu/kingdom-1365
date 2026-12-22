@@ -1,5 +1,5 @@
 // KvK 사전 조사: 연맹원이 자원·가속 보유량을 입력 (로그인 없이 프로필 선택). 개별 값은 관리자만 봄.
-import { nm, S, UI, A, VIEWS, ACTS, KD, $, esc, nf, sn, isNum, now, av, ic, stamp, activeM, byId, toast, rerender, hashRaw, copyText } from "./core.js";
+import { qText, qAttr, qEmpty, bindSearch, nm, S, UI, A, VIEWS, ACTS, KD, $, esc, nf, sn, isNum, now, av, ic, stamp, activeM, byId, toast, rerender, hashRaw, copyText } from "./core.js";
 
 export const RES = [["food", "옥수수 (식량)"], ["wood", "목재"], ["stone", "석재"], ["gold", "금"], ["gems", "보석"]];
 export const SP = [["uni", "일반 가속"], ["build", "건설 가속"], ["research", "연구 가속"], ["train", "훈련 가속"], ["heal", "치료 가속"]];
@@ -45,11 +45,11 @@ function ring(n, total) {
 
 function grid() {
   const q = (UI.prq || "").toLowerCase(), g = agg();
-  const list = activeM().filter(m => !q || String(m.name).toLowerCase().includes(q) || String(m.gid).includes(q)).sort((a, b) => String(a.name).localeCompare(String(b.name), "ko"));
+  const list = activeM().sort((a, b) => String(a.name).localeCompare(String(b.name), "ko")), qt = m => qText(m.name, m.gid);
   return `<div class="bar"><div><h2 class="h2" style="margin:0">내 프로필 선택</h2><p class="sub" style="margin:4px 0 0">닉네임과 ID를 확인하고 본인 프로필을 눌러 주세요. 부캐·농장도 각각 입력할 수 있어요.</p></div>
     <label class="search">${ic("search")}<input class="in" id="prq" type="search" value="${esc(UI.prq || "")}" placeholder="닉네임 또는 ID 검색" aria-label="멤버 검색"></label></div>
-  ${list.length ? `<div class="pgrid">${list.map(m => { const done = !!g.gids?.[m.gid]; return `<button class="pcard" type="button" data-act="prPick" data-gid="${esc(m.gid)}">${av(m.name, "lg")}<b>${nm(m.name)}</b><small class="num">#${esc(m.gid)}</small><em class="${done ? "done" : ""}">${done ? "응답 완료 ✓" : "보유량 입력 ›"}</em></button>`; }).join("")}</div>`
-    : `<div class="card card-b empty">${activeM().length ? "검색 결과가 없어요" : "아직 명단이 없어요. 관리자에게 문의해 주세요."}</div>`}
+  ${list.length ? `<div class="pgrid">${list.map(m => { const done = !!g.gids?.[m.gid]; return `<button class="pcard" type="button" ${qAttr(qt(m), q)} data-act="prPick" data-gid="${esc(m.gid)}">${av(m.name, "lg")}<b>${nm(m.name)}</b><small class="num">#${esc(m.gid)}</small><em class="${done ? "done" : ""}">${done ? "응답 완료 ✓" : "보유량 입력 ›"}</em></button>`; }).join("")}</div>${qEmpty(q, list.map(qt), "검색 결과가 없어요", "card card-b empty")}`
+    : `<div class="card card-b empty">아직 명단이 없어요. 관리자에게 문의해 주세요.</div>`}
   <p class="sub" style="text-align:center">로그인 없이 입력해요. 수정할 때도 같은 기기와 브라우저를 사용해 주세요. 입력한 숫자는 관리자만 볼 수 있어요.</p>`;
 }
 
@@ -100,7 +100,7 @@ VIEWS.prep = {
     return top + (UI.pr ? form() : grid());
   },
   after() {
-    const q = $("#prq"); if (q) q.oninput = () => { UI.prq = q.value; rerender(); };
+    bindSearch("prq", "prq");
     const f = $("#pf"); if (!f) return;
     f.onsubmit = async e => {
       e.preventDefault();

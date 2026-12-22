@@ -293,7 +293,28 @@ export function render() {
   if (lastView !== v) { lastView = v; window.scrollTo(0, 0); }
 }
 let raf = 0;
-export const rerender = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(render); };
+export const rerender = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (composing) { pendingRender = true; return; } render(); }); };
+// 한글 입력 중(조합 중)에는 화면을 다시 그리지 않아요. 다시 그리면 글자가 ㅅㅏㄹ처럼 풀려요.
+let composing = false, pendingRender = false;
+document.addEventListener("compositionstart", () => { composing = true; });
+document.addEventListener("compositionend", () => { composing = false; if (pendingRender) { pendingRender = false; setTimeout(rerender, 400); } });
+
+// ---------- 검색: 화면을 다시 그리지 않고 바로 거르기 ----------
+export const qText = (...parts) => parts.filter(x => x != null && x !== "").join(" ").toLowerCase();
+export const qHit = (text, q) => { const v = String(q || "").trim().toLowerCase(); return !v || text.includes(v); };
+export const qAttr = (text, q) => `data-q="${esc(text)}"${qHit(text, q) ? "" : " hidden"}`;
+export const qEmpty = (q, items, msg = "검색 결과가 없어요", cls = "empty") => { const any = items.some(t => qHit(t, q)); return `<div class="${cls}" data-qempty${items.length && !any ? "" : " hidden"}>${msg}</div>`; };
+export function applySearch(q, root = $("#main")) {
+  let total = 0, shown = 0;
+  root.querySelectorAll("[data-q]").forEach(e => { total++; const hit = qHit(e.dataset.q, q); e.hidden = !hit; if (hit) shown++; });
+  root.querySelectorAll("[data-qgroup]").forEach(g => { g.hidden = !g.querySelector("[data-q]:not([hidden])"); });
+  root.querySelectorAll("[data-qempty]").forEach(e => { e.hidden = !(total && !shown); });
+  root.querySelectorAll("[data-qcount]").forEach(e => { e.textContent = e.dataset.qcount.replace("{n}", shown); });
+}
+export function bindSearch(id, key) {
+  const el = document.getElementById(id); if (!el) return;
+  el.addEventListener("input", () => { UI[key] = el.value; applySearch(el.value); });
+}
 
 // ---------- 공통 이벤트 ----------
 export const ACTS = {};
