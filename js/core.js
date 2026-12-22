@@ -261,7 +261,7 @@ export function render() {
     : local ? `<div><span>미리보기 모드: 데이터가 이 브라우저에만 저장돼요. 연맹원과 같이 쓰려면 README대로 Firebase를 연결해 주세요.</span>${mlist().length ? "" : `<button class="btn sm line" data-act="loadSample" type="button">예시 데이터 넣어 보기</button>`}</div>` : "";
   const view = v === "admin" && !A.admin ? VIEWS.roster : (VIEWS[v] || VIEWS.roster);
   const hero = view.hero ? view.hero() : { title: "", stats: [] };
-  $("#heroKicker").textContent = hero.kicker || `KINGDOM ${KD}`;
+  $("#heroKicker").textContent = hero.kicker || `JST · KINGDOM ${KD}`;
   $("#heroTitle").textContent = hero.title;
   $("#heroStats").innerHTML = (hero.stats || []).map(([i, l, val, unit]) => `<div class="hstat">${ic(i)}<span>${esc(l)}</span><b class="num">${esc(val)}</b>${unit ? `<small>${esc(unit)}</small>` : ""}</div>`).join("") + (hero.extra || "");
   document.title = `${hero.title} · Kingdom ${KD}`;
